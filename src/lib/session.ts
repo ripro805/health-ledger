@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { User } from "@supabase/supabase-js";
@@ -14,19 +14,18 @@ export interface SessionInfo {
 
 export function useSession() {
   const qc = useQueryClient();
-  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange(() => {
       qc.invalidateQueries({ queryKey: ["session"] });
     });
-    setReady(true);
     return () => { sub.subscription.unsubscribe(); };
   }, [qc]);
 
   return useQuery<SessionInfo>({
     queryKey: ["session"],
-    enabled: ready,
+    staleTime: 30_000,
+
     queryFn: async () => {
       const { data } = await supabase.auth.getUser();
       const user = data.user;
