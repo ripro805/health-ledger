@@ -14,13 +14,15 @@ export const listReceptionists = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin
-      .from("profiles").select("id,name,email,status,created_at,user_roles(role)")
-      .order("created_at", { ascending: false });
+    const [{ data: profiles, error }, { data: roles }] = await Promise.all([
+      supabaseAdmin.from("profiles").select("id,name,email,status,created_at").order("created_at", { ascending: false }),
+      supabaseAdmin.from("user_roles").select("user_id,role"),
+    ]);
     if (error) throw new Error(error.message);
-    return (data ?? []).map((p) => ({
+    const roleMap = new Map<string, string>((roles ?? []).map((r) => [r.user_id, r.role]));
+    return (profiles ?? []).map((p) => ({
       id: p.id, name: p.name, email: p.email, status: p.status, created_at: p.created_at,
-      role: (p.user_roles as { role: string }[])?.[0]?.role ?? "receptionist",
+      role: roleMap.get(p.id) ?? "receptionist",
     }));
   });
 

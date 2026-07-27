@@ -13,6 +13,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedTestsRouteImport } from './routes/_authenticated/tests'
+import { Route as AuthenticatedReceptionistsRouteImport } from './routes/_authenticated/receptionists'
 import { Route as AuthenticatedReceiptsRouteImport } from './routes/_authenticated/receipts'
 import { Route as AuthenticatedPatientsRouteImport } from './routes/_authenticated/patients'
 import { Route as AuthenticatedNewReceiptRouteImport } from './routes/_authenticated/new-receipt'
@@ -39,6 +40,12 @@ const AuthenticatedTestsRoute = AuthenticatedTestsRouteImport.update({
   path: '/tests',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedReceptionistsRoute =
+  AuthenticatedReceptionistsRouteImport.update({
+    id: '/receptionists',
+    path: '/receptionists',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedReceiptsRoute = AuthenticatedReceiptsRouteImport.update({
   id: '/receipts',
   path: '/receipts',
@@ -78,6 +85,7 @@ export interface FileRoutesByFullPath {
   '/new-receipt': typeof AuthenticatedNewReceiptRoute
   '/patients': typeof AuthenticatedPatientsRoute
   '/receipts': typeof AuthenticatedReceiptsRouteWithChildren
+  '/receptionists': typeof AuthenticatedReceptionistsRoute
   '/tests': typeof AuthenticatedTestsRoute
   '/receipts/$id': typeof AuthenticatedReceiptsIdRoute
 }
@@ -89,6 +97,7 @@ export interface FileRoutesByTo {
   '/new-receipt': typeof AuthenticatedNewReceiptRoute
   '/patients': typeof AuthenticatedPatientsRoute
   '/receipts': typeof AuthenticatedReceiptsRouteWithChildren
+  '/receptionists': typeof AuthenticatedReceptionistsRoute
   '/tests': typeof AuthenticatedTestsRoute
   '/receipts/$id': typeof AuthenticatedReceiptsIdRoute
 }
@@ -102,6 +111,7 @@ export interface FileRoutesById {
   '/_authenticated/new-receipt': typeof AuthenticatedNewReceiptRoute
   '/_authenticated/patients': typeof AuthenticatedPatientsRoute
   '/_authenticated/receipts': typeof AuthenticatedReceiptsRouteWithChildren
+  '/_authenticated/receptionists': typeof AuthenticatedReceptionistsRoute
   '/_authenticated/tests': typeof AuthenticatedTestsRoute
   '/_authenticated/receipts/$id': typeof AuthenticatedReceiptsIdRoute
 }
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
     | '/new-receipt'
     | '/patients'
     | '/receipts'
+    | '/receptionists'
     | '/tests'
     | '/receipts/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '/new-receipt'
     | '/patients'
     | '/receipts'
+    | '/receptionists'
     | '/tests'
     | '/receipts/$id'
   id:
@@ -138,6 +150,7 @@ export interface FileRouteTypes {
     | '/_authenticated/new-receipt'
     | '/_authenticated/patients'
     | '/_authenticated/receipts'
+    | '/_authenticated/receptionists'
     | '/_authenticated/tests'
     | '/_authenticated/receipts/$id'
   fileRoutesById: FileRoutesById
@@ -176,6 +189,13 @@ declare module '@tanstack/react-router' {
       path: '/tests'
       fullPath: '/tests'
       preLoaderRoute: typeof AuthenticatedTestsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/receptionists': {
+      id: '/_authenticated/receptionists'
+      path: '/receptionists'
+      fullPath: '/receptionists'
+      preLoaderRoute: typeof AuthenticatedReceptionistsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/receipts': {
@@ -242,6 +262,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedNewReceiptRoute: typeof AuthenticatedNewReceiptRoute
   AuthenticatedPatientsRoute: typeof AuthenticatedPatientsRoute
   AuthenticatedReceiptsRoute: typeof AuthenticatedReceiptsRouteWithChildren
+  AuthenticatedReceptionistsRoute: typeof AuthenticatedReceptionistsRoute
   AuthenticatedTestsRoute: typeof AuthenticatedTestsRoute
 }
 
@@ -251,6 +272,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedNewReceiptRoute: AuthenticatedNewReceiptRoute,
   AuthenticatedPatientsRoute: AuthenticatedPatientsRoute,
   AuthenticatedReceiptsRoute: AuthenticatedReceiptsRouteWithChildren,
+  AuthenticatedReceptionistsRoute: AuthenticatedReceptionistsRoute,
   AuthenticatedTestsRoute: AuthenticatedTestsRoute,
 }
 
