@@ -14,16 +14,298 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      doctors: {
+        Row: {
+          created_at: string
+          doctor_name: string
+          doctor_name_key: string | null
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          doctor_name: string
+          doctor_name_key?: string | null
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          doctor_name?: string
+          doctor_name_key?: string | null
+          id?: string
+        }
+        Relationships: []
+      }
+      patients: {
+        Row: {
+          address: string | null
+          age: number | null
+          created_at: string
+          doctor_id: string | null
+          gender: string | null
+          id: string
+          patient_name: string
+          phone: string
+        }
+        Insert: {
+          address?: string | null
+          age?: number | null
+          created_at?: string
+          doctor_id?: string | null
+          gender?: string | null
+          id?: string
+          patient_name: string
+          phone: string
+        }
+        Update: {
+          address?: string | null
+          age?: number | null
+          created_at?: string
+          doctor_id?: string | null
+          gender?: string | null
+          id?: string
+          patient_name?: string
+          phone?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patients_doctor_id_fkey"
+            columns: ["doctor_id"]
+            isOneToOne: false
+            referencedRelation: "doctors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payments: {
+        Row: {
+          amount: number
+          id: string
+          payment_date: string
+          receipt_id: string
+          received_by: string | null
+        }
+        Insert: {
+          amount: number
+          id?: string
+          payment_date?: string
+          receipt_id: string
+          received_by?: string | null
+        }
+        Update: {
+          amount?: number
+          id?: string
+          payment_date?: string
+          receipt_id?: string
+          received_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: false
+            referencedRelation: "receipts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          name: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id: string
+          name?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      receipt_counters: {
+        Row: {
+          last_number: number
+          year: number
+        }
+        Insert: {
+          last_number?: number
+          year: number
+        }
+        Update: {
+          last_number?: number
+          year?: number
+        }
+        Relationships: []
+      }
+      receipt_items: {
+        Row: {
+          allow_discount: boolean
+          id: string
+          price: number
+          receipt_id: string
+          test_id: string | null
+          test_name: string
+        }
+        Insert: {
+          allow_discount?: boolean
+          id?: string
+          price: number
+          receipt_id: string
+          test_id?: string | null
+          test_name: string
+        }
+        Update: {
+          allow_discount?: boolean
+          id?: string
+          price?: number
+          receipt_id?: string
+          test_id?: string | null
+          test_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipt_items_receipt_id_fkey"
+            columns: ["receipt_id"]
+            isOneToOne: false
+            referencedRelation: "receipts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "receipt_items_test_id_fkey"
+            columns: ["test_id"]
+            isOneToOne: false
+            referencedRelation: "tests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      receipts: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          discount_amount: number
+          discount_percentage: number
+          due_amount: number
+          grand_total: number
+          id: string
+          paid_amount: number
+          patient_id: string
+          payment_status: string
+          receipt_number: string
+          subtotal: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          discount_amount?: number
+          discount_percentage?: number
+          due_amount?: number
+          grand_total?: number
+          id?: string
+          paid_amount?: number
+          patient_id: string
+          payment_status?: string
+          receipt_number: string
+          subtotal?: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          discount_amount?: number
+          discount_percentage?: number
+          due_amount?: number
+          grand_total?: number
+          id?: string
+          paid_amount?: number
+          patient_id?: string
+          payment_status?: string
+          receipt_number?: string
+          subtotal?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "receipts_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tests: {
+        Row: {
+          allow_discount: boolean
+          created_at: string
+          description: string | null
+          id: string
+          price: number
+          status: string
+          test_name: string
+        }
+        Insert: {
+          allow_discount?: boolean
+          created_at?: string
+          description?: string | null
+          id?: string
+          price?: number
+          status?: string
+          test_name: string
+        }
+        Update: {
+          allow_discount?: boolean
+          created_at?: string
+          description?: string | null
+          id?: string
+          price?: number
+          status?: string
+          test_name?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      next_receipt_number: { Args: never; Returns: string }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "super_admin" | "receptionist"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +432,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["super_admin", "receptionist"],
+    },
   },
 } as const
