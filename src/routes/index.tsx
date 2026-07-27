@@ -8,15 +8,16 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { data, isLoading } = useSession();
+  const { data } = useSession();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (isLoading) return;
-    if (!data?.user) navigate({ to: "/auth", replace: true });
+    if (data === undefined) return;
+    if (!data.user) navigate({ to: "/auth", replace: true });
     else if (data.role === "super_admin") navigate({ to: "/dashboard", replace: true });
     else navigate({ to: "/new-receipt", replace: true });
-  }, [data, isLoading, navigate]);
+  }, [data, navigate]);
+
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background">
