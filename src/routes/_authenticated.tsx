@@ -11,15 +11,17 @@ export const Route = createFileRoute("/_authenticated")({
 });
 
 function AuthedLayout() {
-  const { data, isLoading } = useSession();
+  const { data } = useSession();
   const navigate = useNavigate();
   useEffect(() => {
-    if (!isLoading && !data?.user) navigate({ to: "/auth", replace: true });
-  }, [data, isLoading, navigate]);
+    if (data === undefined) return;
+    if (!data.user) navigate({ to: "/auth", replace: true });
+  }, [data, navigate]);
 
-  if (isLoading || !data?.user) {
+  if (data === undefined || !data.user) {
     return <div className="min-h-screen grid place-items-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   }
+
 
   return (
     <SidebarProvider>
