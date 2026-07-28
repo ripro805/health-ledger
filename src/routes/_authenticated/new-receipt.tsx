@@ -84,14 +84,25 @@ function NewReceipt() {
   async function save() {
     if (!patient.patient_name.trim()) return toast.error("Patient name is required");
     if (!patient.phone.trim()) return toast.error("Phone is required");
-    if (!doctorName.trim()) return toast.error("Please select a doctor");
+    if (!doctorName.trim()) return toast.error("Please enter a doctor name");
     if (selected.length === 0) return toast.error("Select at least one test");
 
     setSaving(true);
     try {
-      const existing = doctors.find((d) => d.doctor_name.trim().toLowerCase() === doctorName.trim().toLowerCase());
-      if (!existing) throw new Error("Selected doctor not found. Please pick from the list.");
-      const doctorId = existing.id;
+      const trimmed = doctorName.trim();
+      const existing = doctors.find((d) => d.doctor_name.trim().toLowerCase() === trimmed.toLowerCase());
+      let doctorId: string;
+      if (existing) {
+        doctorId = existing.id;
+      } else {
+        const { data: newDoc, error: dErr } = await supabase
+          .from("doctors")
+          .insert({ doctor_name: trimmed, doctor_name_key: trimmed.toLowerCase() })
+          .select("id")
+          .single();
+        if (dErr) throw dErr;
+        doctorId = newDoc.id;
+      }
 
       const { data: pt, error: pErr } = await supabase.from("patients").insert({
         patient_name: patient.patient_name.trim(),
@@ -154,34 +165,37 @@ function NewReceipt() {
             <div className="space-y-2 md:col-span-2"><Label>Address</Label><Textarea rows={2} value={patient.address} onChange={(e) => setPatient({ ...patient, address: e.target.value })} /></div>
             <div className="space-y-2 md:col-span-2">
               <Label>Referring Doctor *</Label>
-              <Popover open={doctorOpen} onOpenChange={setDoctorOpen}>
-                <PopoverTrigger asChild>
-                  <Button type="button" variant="outline" role="combobox" className="w-full justify-between font-normal">
-                    {doctorName || <span className="text-muted-foreground">Select a doctor…</span>}
-                    <Plus className="h-4 w-4 opacity-50" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="p-0 w-[--radix-popover-trigger-width]" align="start">
-                  <Command>
-                    <CommandInput placeholder="Search doctor…" />
-                    <CommandList>
-                      <CommandEmpty>
-                        <div className="px-3 py-4 text-sm text-muted-foreground">
-                          No doctor found. Ask an admin to add doctors from the Doctors page.
-                        </div>
-                      </CommandEmpty>
-                      <CommandGroup>
-                        {doctors.map((d) => (
-                          <CommandItem key={d.id} value={d.doctor_name} onSelect={() => { setDoctorName(d.doctor_name); setDoctorOpen(false); }}>
-                            <Check className={"mr-2 h-4 w-4 " + (doctorName === d.doctor_name ? "opacity-100" : "opacity-0")} />
-                            {d.doctor_name}
-                          </CommandItem>
-                        ))}
-                      </CommandGroup>
-                    </CommandList>
-                  </Command>
-                </PopoverContent>
-              </Popover>
+              <div className="relative">
+                <Input
+                  value={doctorName}
+                  onChange={(e) => { setDoctorName(e.target.value); setDoctorOpen(true); }}
+                  onFocus={() => setDoctorOpen(true)}
+                  onBlur={() => setTimeout(() => setDoctorOpen(false), 150)}
+                  placeholder="Enter Referring Doctor Name (e.g. Dr. Rahman)"
+                  autoComplete="off"
+                />
+                {doctorOpen && doctorName.trim() && (() => {
+                  const q = doctorName.trim().toLowerCase();
+                  const matches = doctors
+                    .filter((d) => d.doctor_name.toLowerCase().includes(q) && d.doctor_name.toLowerCase() !== q)
+                    .slice(0, 6);
+                  if (matches.length === 0) return null;
+                  return (
+                    <div className="absolute z-50 mt-1 w-full rounded-md border bg-popover shadow-md">
+                      {matches.map((d) => (
+                        <button
+                          type="button"
+                          key={d.id}
+                          className="w-full text-left px-3 py-2 text-sm hover:bg-accent"
+                          onMouseDown={(e) => { e.preventDefault(); setDoctorName(d.doctor_name); setDoctorOpen(false); }}
+                        >
+                          {d.doctor_name}
+                        </button>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
             </div>
           </CardContent>
         </Card>
