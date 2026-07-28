@@ -3,13 +3,32 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
 import { money } from "@/lib/format";
 import {
-  Users, ReceiptText, Wallet, AlertCircle, TrendingUp, Activity,
-  FilePlus, Loader2, ArrowUpRight, ArrowDownRight,
+  Users,
+  ReceiptText,
+  Wallet,
+  AlertCircle,
+  TrendingUp,
+  Activity,
+  FilePlus,
+  Loader2,
+  ArrowUpRight,
+  ArrowDownRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
-  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid,
-  PieChart, Pie, Cell, Legend, Area, AreaChart,
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+  Area,
+  AreaChart,
 } from "recharts";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -18,8 +37,13 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 });
 
 interface Receipt {
-  id: string; grand_total: number; paid_amount: number; due_amount: number;
-  payment_status: string; created_at: string; receipt_items?: { test_name: string }[]
+  id: string;
+  grand_total: number;
+  paid_amount: number;
+  due_amount: number;
+  payment_status: string;
+  created_at: string;
+  receipt_items?: { test_name: string }[];
 }
 
 const STATUS_COLORS = {
@@ -28,16 +52,33 @@ const STATUS_COLORS = {
   Unpaid: "#EF4444",
 };
 
-function CustomTooltip({ active, payload, label }: any) {
+interface ChartTooltipPayload {
+  dataKey?: string | number;
+  name?: string;
+  value?: number;
+  color?: string;
+}
+
+function CustomTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: ChartTooltipPayload[];
+  label?: string;
+}) {
   if (active && payload && payload.length) {
     return (
       <div className="bg-card border border-border rounded-xl px-4 py-3 shadow-lg text-sm">
         <div className="font-semibold text-foreground mb-1">{label}</div>
-        {payload.map((p: any) => (
+        {payload.map((p) => (
           <div key={p.dataKey} className="flex items-center gap-2 text-muted-foreground">
             <span className="h-2 w-2 rounded-full inline-block" style={{ background: p.color }} />
             <span>{p.name}:</span>
-            <span className="font-semibold text-foreground">{p.name === "income" ? money(p.value) : p.value}</span>
+            <span className="font-semibold text-foreground">
+              {p.name === "income" ? money(p.value) : p.value}
+            </span>
           </div>
         ))}
       </div>
@@ -50,13 +91,25 @@ function Dashboard() {
   const { data, isLoading } = useQuery({
     queryKey: ["dashboard"],
     queryFn: async () => {
-      const [{ data: receipts }, { count: patients }, { count: doctors }, { count: tests }] = await Promise.all([
-        supabase.from("receipts").select("id,grand_total,paid_amount,due_amount,payment_status,created_at,receipt_items(test_name)").order("created_at", { ascending: false }).limit(500),
-        supabase.from("patients").select("id", { count: "exact", head: true }),
-        supabase.from("doctors").select("id", { count: "exact", head: true }),
-        supabase.from("tests").select("id", { count: "exact", head: true }),
-      ]);
-      return { receipts: (receipts ?? []) as Receipt[], patients: patients ?? 0, doctors: doctors ?? 0, tests: tests ?? 0 };
+      const [{ data: receipts }, { count: patients }, { count: doctors }, { count: tests }] =
+        await Promise.all([
+          supabase
+            .from("receipts")
+            .select(
+              "id,grand_total,paid_amount,due_amount,payment_status,created_at,receipt_items(test_name)",
+            )
+            .order("created_at", { ascending: false })
+            .limit(500),
+          supabase.from("patients").select("id", { count: "exact", head: true }),
+          supabase.from("doctors").select("id", { count: "exact", head: true }),
+          supabase.from("tests").select("id", { count: "exact", head: true }),
+        ]);
+      return {
+        receipts: (receipts ?? []) as Receipt[],
+        patients: patients ?? 0,
+        doctors: doctors ?? 0,
+        tests: tests ?? 0,
+      };
     },
   });
 
@@ -86,10 +139,14 @@ function Dashboard() {
     );
   }
 
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const weekAgo = new Date(today); weekAgo.setDate(weekAgo.getDate() - 6);
-  const monthAgo = new Date(today); monthAgo.setDate(monthAgo.getDate() - 29);
-  const prevMonthAgo = new Date(monthAgo); prevMonthAgo.setDate(prevMonthAgo.getDate() - 30);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const weekAgo = new Date(today);
+  weekAgo.setDate(weekAgo.getDate() - 6);
+  const monthAgo = new Date(today);
+  monthAgo.setDate(monthAgo.getDate() - 29);
+  const prevMonthAgo = new Date(monthAgo);
+  prevMonthAgo.setDate(prevMonthAgo.getDate() - 30);
 
   const todays = data.receipts.filter((r) => new Date(r.created_at) >= today);
   const monthly = data.receipts.filter((r) => new Date(r.created_at) >= monthAgo);
@@ -107,26 +164,43 @@ function Dashboard() {
   const partialCount = data.receipts.filter((r) => r.payment_status === "partial").length;
   const unpaidCount = data.receipts.filter((r) => r.payment_status === "unpaid").length;
 
-  const incomeGrowth = prevMonthlyIncome > 0
-    ? Math.round(((monthlyIncome - prevMonthlyIncome) / prevMonthlyIncome) * 100)
-    : 0;
+  const incomeGrowth =
+    prevMonthlyIncome > 0
+      ? Math.round(((monthlyIncome - prevMonthlyIncome) / prevMonthlyIncome) * 100)
+      : 0;
 
   // Daily data for last 14 days
   const dayMap = new Map<string, { day: string; income: number; patients: number }>();
   for (let i = 13; i >= 0; i--) {
-    const d = new Date(today); d.setDate(d.getDate() - i);
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
     const key = d.toISOString().slice(0, 10);
-    dayMap.set(key, { day: d.toLocaleDateString("en-US", { day: "2-digit", month: "short" }), income: 0, patients: 0 });
+    dayMap.set(key, {
+      day: d.toLocaleDateString("en-US", { day: "2-digit", month: "short" }),
+      income: 0,
+      patients: 0,
+    });
   }
   data.receipts.forEach((r) => {
     const key = r.created_at.slice(0, 10);
-    const e = dayMap.get(key); if (e) { e.income += Number(r.paid_amount); e.patients += 1; }
+    const e = dayMap.get(key);
+    if (e) {
+      e.income += Number(r.paid_amount);
+      e.patients += 1;
+    }
   });
   const daily = Array.from(dayMap.values());
 
   const testCounts = new Map<string, number>();
-  data.receipts.forEach((r) => r.receipt_items?.forEach((i) => testCounts.set(i.test_name, (testCounts.get(i.test_name) ?? 0) + 1)));
-  const topTests = [...testCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([name, count]) => ({ name, count }));
+  data.receipts.forEach((r) =>
+    r.receipt_items?.forEach((i) =>
+      testCounts.set(i.test_name, (testCounts.get(i.test_name) ?? 0) + 1),
+    ),
+  );
+  const topTests = [...testCounts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 6)
+    .map(([name, count]) => ({ name, count }));
 
   const statusPie = [
     { name: "Paid", value: paidCount, color: STATUS_COLORS.Paid },
@@ -140,7 +214,9 @@ function Dashboard() {
       <div className="flex items-center justify-between animate-fade-in-up">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Dashboard</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Live overview of your diagnostic center.</p>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Live overview of your diagnostic center.
+          </p>
         </div>
         <Button asChild size="lg">
           <Link to="/new-receipt">
@@ -153,37 +229,65 @@ function Dashboard() {
       {/* Stat Cards */}
       <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
         <StatCard
-          icon={Users} label="Total Patients" value={data.patients.toString()}
-          sub={`${data.doctors} doctors`} accent="blue" delay="delay-75"
+          icon={Users}
+          label="Total Patients"
+          value={data.patients.toString()}
+          sub={`${data.doctors} doctors`}
+          accent="blue"
+          delay="delay-75"
         />
         <StatCard
-          icon={ReceiptText} label="Today's Receipts" value={todays.length.toString()}
-          sub={`${data.receipts.length} all time`} accent="blue" delay="delay-150"
+          icon={ReceiptText}
+          label="Today's Receipts"
+          value={todays.length.toString()}
+          sub={`${data.receipts.length} all time`}
+          accent="blue"
+          delay="delay-150"
         />
         <StatCard
-          icon={Wallet} label="Monthly Income" value={money(monthlyIncome)}
-          sub={`Today ${money(todayIncome)}`} accent="green"
-          trend={incomeGrowth} delay="delay-225"
+          icon={Wallet}
+          label="Monthly Income"
+          value={money(monthlyIncome)}
+          sub={`Today ${money(todayIncome)}`}
+          accent="green"
+          trend={incomeGrowth}
+          delay="delay-225"
         />
         <StatCard
-          icon={AlertCircle} label="Pending Due" value={money(pendingDue)}
-          sub={`${unpaidCount + partialCount} open invoices`} accent="red" delay="delay-300"
+          icon={AlertCircle}
+          label="Pending Due"
+          value={money(pendingDue)}
+          sub={`${unpaidCount + partialCount} open invoices`}
+          accent="red"
+          delay="delay-300"
         />
         <StatCard
-          icon={TrendingUp} label="Total Income" value={money(totalIncome)}
-          accent="green" delay="delay-375"
+          icon={TrendingUp}
+          label="Total Income"
+          value={money(totalIncome)}
+          accent="green"
+          delay="delay-375"
         />
         <StatCard
-          icon={Activity} label="Paid" value={paidCount.toString()}
-          accent="green" delay="delay-450"
+          icon={Activity}
+          label="Paid"
+          value={paidCount.toString()}
+          accent="green"
+          delay="delay-450"
         />
         <StatCard
-          icon={Activity} label="Partially Paid" value={partialCount.toString()}
-          accent="yellow" delay="delay-525"
+          icon={Activity}
+          label="Partially Paid"
+          value={partialCount.toString()}
+          accent="yellow"
+          delay="delay-525"
         />
         <StatCard
-          icon={Activity} label="Unpaid" value={unpaidCount.toString()}
-          accent="red" delay="delay-600"
+          icon={Activity}
+          label="Unpaid"
+          value={unpaidCount.toString()}
+          accent="red"
+          delay="delay-600"
         />
       </div>
 
@@ -204,10 +308,23 @@ function Dashboard() {
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#94A3B8" }} axisLine={false} tickLine={false} />
+                <XAxis
+                  dataKey="day"
+                  tick={{ fontSize: 11, fill: "#94A3B8" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis tick={{ fontSize: 11, fill: "#94A3B8" }} axisLine={false} tickLine={false} />
                 <Tooltip content={<CustomTooltip />} />
-                <Area type="monotone" dataKey="income" stroke="#2563EB" strokeWidth={2} fill="url(#incomeGradient)" dot={false} activeDot={{ r: 4, fill: "#2563EB" }} />
+                <Area
+                  type="monotone"
+                  dataKey="income"
+                  stroke="#2563EB"
+                  strokeWidth={2}
+                  fill="url(#incomeGradient)"
+                  dot={false}
+                  activeDot={{ r: 4, fill: "#2563EB" }}
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -221,8 +338,18 @@ function Dashboard() {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={statusPie} dataKey="value" nameKey="name" innerRadius={55} outerRadius={85} paddingAngle={3} strokeWidth={0}>
-                  {statusPie.map((s, i) => <Cell key={i} fill={s.color} />)}
+                <Pie
+                  data={statusPie}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={55}
+                  outerRadius={85}
+                  paddingAngle={3}
+                  strokeWidth={0}
+                >
+                  {statusPie.map((s, i) => (
+                    <Cell key={i} fill={s.color} />
+                  ))}
                 </Pie>
                 <Tooltip formatter={(v: number) => [v, "receipts"]} />
                 <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: "12px" }} />
@@ -243,8 +370,20 @@ function Dashboard() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={topTests} layout="vertical">
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
-                <XAxis type="number" tick={{ fontSize: 11, fill: "#94A3B8" }} axisLine={false} tickLine={false} />
-                <YAxis type="category" dataKey="name" width={140} tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 11, fill: "#94A3B8" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  width={140}
+                  tick={{ fontSize: 11, fill: "#64748B" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <Tooltip content={<CustomTooltip />} />
                 <Bar dataKey="count" fill="#10B981" radius={[0, 6, 6, 0]} />
               </BarChart>
@@ -261,8 +400,18 @@ function Dashboard() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={daily}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#94A3B8" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: "#94A3B8" }} axisLine={false} tickLine={false} allowDecimals={false} />
+                <XAxis
+                  dataKey="day"
+                  tick={{ fontSize: 11, fill: "#94A3B8" }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fontSize: 11, fill: "#94A3B8" }}
+                  axisLine={false}
+                  tickLine={false}
+                  allowDecimals={false}
+                />
                 <Tooltip content={<CustomTooltip />} />
                 <Bar dataKey="patients" fill="#3B82F6" radius={[4, 4, 0, 0]} />
               </BarChart>
@@ -285,31 +434,57 @@ interface StatCardProps {
 }
 
 const accentMap = {
-  blue: { bg: "bg-blue-50 dark:bg-blue-900/20", icon: "text-blue-600 dark:text-blue-400", grad: "from-blue-500 to-blue-600" },
-  green: { bg: "bg-emerald-50 dark:bg-emerald-900/20", icon: "text-emerald-600 dark:text-emerald-400", grad: "from-emerald-500 to-emerald-600" },
-  yellow: { bg: "bg-amber-50 dark:bg-amber-900/20", icon: "text-amber-600 dark:text-amber-400", grad: "from-amber-500 to-amber-600" },
-  red: { bg: "bg-red-50 dark:bg-red-900/20", icon: "text-red-600 dark:text-red-400", grad: "from-red-500 to-red-600" },
+  blue: {
+    bg: "bg-blue-50 dark:bg-blue-900/20",
+    icon: "text-blue-600 dark:text-blue-400",
+    grad: "from-blue-500 to-blue-600",
+  },
+  green: {
+    bg: "bg-emerald-50 dark:bg-emerald-900/20",
+    icon: "text-emerald-600 dark:text-emerald-400",
+    grad: "from-emerald-500 to-emerald-600",
+  },
+  yellow: {
+    bg: "bg-amber-50 dark:bg-amber-900/20",
+    icon: "text-amber-600 dark:text-amber-400",
+    grad: "from-amber-500 to-amber-600",
+  },
+  red: {
+    bg: "bg-red-50 dark:bg-red-900/20",
+    icon: "text-red-600 dark:text-red-400",
+    grad: "from-red-500 to-red-600",
+  },
 };
 
 function StatCard({ icon: Icon, label, value, sub, accent, trend, delay = "" }: StatCardProps) {
   const { bg, icon } = accentMap[accent];
   return (
-    <div className={`bg-card rounded-2xl border border-border p-5 shadow-[var(--shadow-card)] hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 animate-fade-in-up ${delay}`}>
+    <div
+      className={`bg-card rounded-2xl border border-border p-5 shadow-[var(--shadow-card)] hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 animate-fade-in-up ${delay}`}
+    >
       <div className="flex items-start justify-between mb-4">
         <div className={`h-10 w-10 rounded-xl grid place-items-center ${bg}`}>
           <Icon className={`h-5 w-5 ${icon}`} />
         </div>
         {trend !== undefined && (
-          <div className={`flex items-center gap-1 text-xs font-semibold rounded-full px-2 py-0.5 ${
-            trend >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
-          }`}>
-            {trend >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+          <div
+            className={`flex items-center gap-1 text-xs font-semibold rounded-full px-2 py-0.5 ${
+              trend >= 0 ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
+            }`}
+          >
+            {trend >= 0 ? (
+              <ArrowUpRight className="h-3 w-3" />
+            ) : (
+              <ArrowDownRight className="h-3 w-3" />
+            )}
             {Math.abs(trend)}%
           </div>
         )}
       </div>
       <div className="text-2xl font-bold text-foreground tabular-nums tracking-tight">{value}</div>
-      <div className="text-xs font-medium text-muted-foreground mt-0.5 uppercase tracking-wide">{label}</div>
+      <div className="text-xs font-medium text-muted-foreground mt-0.5 uppercase tracking-wide">
+        {label}
+      </div>
       {sub && <div className="text-[11px] text-muted-foreground/70 mt-1">{sub}</div>}
     </div>
   );

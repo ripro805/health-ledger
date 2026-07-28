@@ -13,7 +13,20 @@ export const Route = createFileRoute("/_authenticated")({
 function AuthedLayout() {
   const { data } = useSession();
   const navigate = useNavigate();
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"));
+  const [dark, setDark] = useState(false);
+  const [dateStr, setDateStr] = useState("");
+
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+    setDateStr(
+      new Date().toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      }),
+    );
+  }, []);
 
   useEffect(() => {
     if (data === undefined) return;
@@ -29,7 +42,10 @@ function AuthedLayout() {
     return (
       <div className="min-h-screen grid place-items-center bg-background">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-12 w-12 rounded-2xl grid place-items-center text-white shadow-lg" style={{ background: "var(--gradient-primary)" }}>
+          <div
+            className="h-12 w-12 rounded-2xl grid place-items-center text-white shadow-lg"
+            style={{ background: "var(--gradient-primary)" }}
+          >
             <Loader2 className="h-6 w-6 animate-spin" />
           </div>
           <p className="text-sm text-muted-foreground font-medium">Loading MediBill…</p>
@@ -37,9 +53,6 @@ function AuthedLayout() {
       </div>
     );
   }
-
-  const now = new Date();
-  const dateStr = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 
   return (
     <SidebarProvider>
@@ -60,10 +73,12 @@ function AuthedLayout() {
               {/* Right Side Controls */}
               <div className="flex items-center gap-2 ml-auto">
                 {/* Date Chip */}
-                <div className="hidden md:flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-medium text-muted-foreground">
-                  <Calendar className="h-3 w-3" />
-                  <span>{dateStr}</span>
-                </div>
+                {dateStr ? (
+                  <div className="hidden md:flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1.5 text-xs font-medium text-muted-foreground">
+                    <Calendar className="h-3 w-3" />
+                    <span>{dateStr}</span>
+                  </div>
+                ) : null}
 
                 {/* Dark Mode Toggle */}
                 <button

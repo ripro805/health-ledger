@@ -1,6 +1,9 @@
 import { cn } from "@/lib/utils";
 
-interface Props { status: string; className?: string }
+interface Props {
+  status: string;
+  className?: string;
+}
 export function StatusBadge({ status, className }: Props) {
   const s = status.toLowerCase();
   const map: Record<string, { label: string; classes: string; dot: string }> = {
@@ -22,7 +25,13 @@ export function StatusBadge({ status, className }: Props) {
   };
   const c = map[s] ?? map.unpaid;
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold", c.classes, className)}>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
+        c.classes,
+        className,
+      )}
+    >
       <span className={cn("h-1.5 w-1.5 rounded-full flex-shrink-0", c.dot)} />
       {c.label}
     </span>

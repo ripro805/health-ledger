@@ -13,7 +13,12 @@ export const Route = createFileRoute("/_authenticated/patients")({
 });
 
 interface PatientRow {
-  id: string; patient_name: string; phone: string; age: number | null; gender: string | null; created_at: string;
+  id: string;
+  patient_name: string;
+  phone: string;
+  age: number | null;
+  gender: string | null;
+  created_at: string;
   doctors: { doctor_name: string } | null;
   receipts: { id: string; grand_total: number; due_amount: number }[];
 }
@@ -23,15 +28,21 @@ function Patients() {
   const { data = [], isLoading } = useQuery({
     queryKey: ["patients"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("patients")
-        .select("id,patient_name,phone,age,gender,created_at,doctors(doctor_name),receipts(id,grand_total,due_amount)")
-        .order("created_at", { ascending: false }).limit(500);
+      const { data, error } = await supabase
+        .from("patients")
+        .select(
+          "id,patient_name,phone,age,gender,created_at,doctors(doctor_name),receipts(id,grand_total,due_amount)",
+        )
+        .order("created_at", { ascending: false })
+        .limit(500);
       if (error) throw error;
       return data as unknown as PatientRow[];
     },
   });
   const s = q.trim().toLowerCase();
-  const filtered = s ? data.filter((p) => p.patient_name.toLowerCase().includes(s) || p.phone.includes(s)) : data;
+  const filtered = s
+    ? data.filter((p) => p.patient_name.toLowerCase().includes(s) || p.phone.includes(s))
+    : data;
 
   return (
     <div className="p-4 md:p-6 space-y-5 animate-fade-in">
@@ -39,7 +50,9 @@ function Patients() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Patients</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">All registered patients and their records.</p>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            All registered patients and their records.
+          </p>
         </div>
       </div>
 
@@ -88,7 +101,9 @@ function Patients() {
             </div>
             <div>
               <div className="font-semibold text-foreground">No patients found</div>
-              <div className="text-sm text-muted-foreground mt-1">Try adjusting your search criteria.</div>
+              <div className="text-sm text-muted-foreground mt-1">
+                Try adjusting your search criteria.
+              </div>
             </div>
           </div>
         )}
@@ -104,18 +119,32 @@ function Patients() {
                   key={p.id}
                   className={`group flex flex-col md:grid md:grid-cols-[1fr_auto_auto_auto_1fr_auto_auto_auto_auto] gap-1 md:gap-0 px-6 py-3.5 hover:bg-secondary/30 transition-colors duration-100 ${idx % 2 === 1 ? "bg-secondary/10" : ""}`}
                 >
-                  <div className="font-semibold text-sm text-foreground md:self-center">{p.patient_name}</div>
-                  <div className="text-xs text-muted-foreground md:self-center md:px-3">{p.phone}</div>
-                  <div className="text-xs text-muted-foreground md:self-center md:px-3">{p.age ?? "—"}</div>
-                  <div className="text-xs text-muted-foreground md:self-center md:px-3">{p.gender ?? "—"}</div>
-                  <div className="text-xs text-muted-foreground md:self-center md:px-3 truncate">{p.doctors?.doctor_name ?? "—"}</div>
+                  <div className="font-semibold text-sm text-foreground md:self-center">
+                    {p.patient_name}
+                  </div>
+                  <div className="text-xs text-muted-foreground md:self-center md:px-3">
+                    {p.phone}
+                  </div>
+                  <div className="text-xs text-muted-foreground md:self-center md:px-3">
+                    {p.age ?? "—"}
+                  </div>
+                  <div className="text-xs text-muted-foreground md:self-center md:px-3">
+                    {p.gender ?? "—"}
+                  </div>
+                  <div className="text-xs text-muted-foreground md:self-center md:px-3 truncate">
+                    {p.doctors?.doctor_name ?? "—"}
+                  </div>
                   <div className="text-center md:self-center md:px-3">
                     <span className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-primary/10 text-primary text-xs font-bold">
                       {p.receipts.length}
                     </span>
                   </div>
-                  <div className="text-right tabular-nums text-sm font-semibold md:self-center md:px-3">{money(total)}</div>
-                  <div className={`text-right tabular-nums text-sm font-semibold md:self-center md:px-3 ${due > 0 ? "text-red-500" : "text-muted-foreground"}`}>
+                  <div className="text-right tabular-nums text-sm font-semibold md:self-center md:px-3">
+                    {money(total)}
+                  </div>
+                  <div
+                    className={`text-right tabular-nums text-sm font-semibold md:self-center md:px-3 ${due > 0 ? "text-red-500" : "text-muted-foreground"}`}
+                  >
                     {money(due)}
                   </div>
                   <div className="flex items-center justify-between md:justify-center md:px-3">

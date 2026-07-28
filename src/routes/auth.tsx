@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
@@ -20,19 +21,14 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
-  const [noUsersYet, setNoUsersYet] = useState<boolean | null>(null);
   const [activeTab, setActiveTab] = useState<"signin" | "signup">("signin");
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) navigate({ to: "/", replace: true });
-    });
-    supabase.from("user_roles").select("id", { count: "exact", head: true }).then(({ count }) => {
-      const isFirst = (count ?? 0) === 0;
-      setNoUsersYet(isFirst);
-      if (isFirst) setActiveTab("signup");
     });
   }, [navigate]);
 
@@ -49,10 +45,11 @@ function AuthPage() {
         toast.error(error.message);
         return;
       }
+      await queryClient.invalidateQueries({ queryKey: ["session"] });
       toast.success("Welcome back");
       navigate({ to: "/", replace: true });
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred during sign in");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "An error occurred during sign in");
     } finally {
       setLoading(false);
     }
@@ -75,10 +72,11 @@ function AuthPage() {
         toast.error(error.message);
         return;
       }
+      await queryClient.invalidateQueries({ queryKey: ["session"] });
       toast.success("Admin account created. Signing you in…");
       navigate({ to: "/", replace: true });
-    } catch (err: any) {
-      toast.error(err.message || "An error occurred during sign up");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "An error occurred during sign up");
     } finally {
       setLoading(false);
     }
@@ -95,7 +93,9 @@ function AuthPage() {
       {/* Left Panel — Branding */}
       <div
         className="hidden lg:flex flex-col justify-between p-12 relative overflow-hidden text-white"
-        style={{ background: "linear-gradient(150deg, #1E3A8A 0%, #1D4ED8 40%, #2563EB 70%, #3B82F6 100%)" }}
+        style={{
+          background: "linear-gradient(150deg, #1E3A8A 0%, #1D4ED8 40%, #2563EB 70%, #3B82F6 100%)",
+        }}
       >
         {/* Background Decoration */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -122,12 +122,16 @@ function AuthPage() {
             Modern billing for modern diagnostic centers.
           </h1>
           <p className="text-blue-100/85 text-base leading-relaxed max-w-md mb-8">
-            Fast receipt creation, live totals, partial payments, patient history, and admin analytics — all in one elegant platform.
+            Fast receipt creation, live totals, partial payments, patient history, and admin
+            analytics — all in one elegant platform.
           </p>
           {/* Feature Pills */}
           <div className="flex flex-wrap gap-3">
             {features.map(({ icon: Icon, text }) => (
-              <div key={text} className="flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-2 text-sm font-medium">
+              <div
+                key={text}
+                className="flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-2 text-sm font-medium"
+              >
                 <Icon className="h-3.5 w-3.5 text-blue-200" />
                 <span>{text}</span>
               </div>
@@ -138,7 +142,9 @@ function AuthPage() {
         {/* Center Info Footer */}
         <div className="relative animate-fade-in delay-300">
           <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
-            <div className="text-xs font-semibold text-blue-200 uppercase tracking-wide mb-1">Powered by</div>
+            <div className="text-xs font-semibold text-blue-200 uppercase tracking-wide mb-1">
+              Powered by
+            </div>
             <div className="font-bold text-white">{CENTER.name}</div>
             <div className="text-sm text-blue-100/70 mt-0.5">{CENTER.address}</div>
           </div>
@@ -150,7 +156,10 @@ function AuthPage() {
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center gap-3 mb-8 justify-center">
-            <div className="h-10 w-10 rounded-xl grid place-items-center text-white" style={{ background: "var(--gradient-primary)" }}>
+            <div
+              className="h-10 w-10 rounded-xl grid place-items-center text-white"
+              style={{ background: "var(--gradient-primary)" }}
+            >
               <Activity className="h-5 w-5" />
             </div>
             <div className="text-lg font-bold">MediBill</div>
@@ -161,43 +170,47 @@ function AuthPage() {
             {/* Header */}
             <div className="mb-8">
               <h2 className="text-2xl font-bold text-foreground tracking-tight">
-                {noUsersYet ? "Create Admin Account" : "Welcome back"}
+                {activeTab === "signup" ? "Create Admin Account" : "Welcome back"}
               </h2>
               <p className="text-muted-foreground text-sm mt-1">
-                {noUsersYet
+                {activeTab === "signup"
                   ? "Set up your first admin account to get started."
                   : "Sign in to your MediBill account to continue."}
               </p>
             </div>
 
-            {/* Tab Switcher — only show if there are users */}
-            {!noUsersYet && (
-              <div className="flex rounded-xl bg-secondary p-1 mb-6">
-                {(["signin", "signup"] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => setActiveTab(tab)}
-                    disabled={tab === "signup" && noUsersYet === false}
-                    className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all duration-150 ${
-                      activeTab === tab
-                        ? "bg-card text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    } disabled:opacity-40 disabled:cursor-not-allowed`}
-                  >
-                    {tab === "signin" ? "Sign in" : "First-time setup"}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="flex rounded-xl bg-secondary p-1 mb-6">
+              {(["signin", "signup"] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setActiveTab(tab)}
+                  className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all duration-150 ${
+                    activeTab === tab
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {tab === "signin" ? "Sign in" : "Create account"}
+                </button>
+              ))}
+            </div>
 
             {/* Sign In Form */}
-            {(activeTab === "signin" && !noUsersYet) && (
+            {activeTab === "signin" && (
               <form onSubmit={handleSignIn} className="space-y-5 animate-fade-in">
                 <div className="space-y-2">
                   <label className="text-sm font-semibold text-foreground">Email address</label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input name="email" type="email" required autoComplete="email" placeholder="you@example.com" className="pl-10" />
+                    <Input
+                      name="email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      className="pl-10"
+                    />
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -221,7 +234,7 @@ function AuthPage() {
                     </button>
                   </div>
                 </div>
-                <Button className="w-full h-11 text-base" disabled={loading}>
+                <Button type="submit" className="w-full h-11 text-base" disabled={loading}>
                   {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                   Sign in to MediBill
                 </Button>
@@ -229,7 +242,7 @@ function AuthPage() {
             )}
 
             {/* Sign Up Form */}
-            {(activeTab === "signup" || noUsersYet) && (
+            {activeTab === "signup" && (
               <form onSubmit={handleSignUp} className="space-y-5 animate-fade-in">
                 <div className="space-y-2">
                   <label className="text-sm font-semibold text-foreground">Full name</label>
@@ -242,7 +255,13 @@ function AuthPage() {
                   <label className="text-sm font-semibold text-foreground">Email address</label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input name="email" type="email" required placeholder="admin@example.com" className="pl-10" />
+                    <Input
+                      name="email"
+                      type="email"
+                      required
+                      placeholder="admin@example.com"
+                      className="pl-10"
+                    />
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -266,8 +285,12 @@ function AuthPage() {
                     </button>
                   </div>
                 </div>
-                <Button className="w-full h-11 text-base" disabled={loading}>
-                  {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Shield className="mr-2 h-4 w-4" />}
+                <Button type="submit" className="w-full h-11 text-base" disabled={loading}>
+                  {loading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Shield className="mr-2 h-4 w-4" />
+                  )}
                   Create Admin Account
                 </Button>
               </form>

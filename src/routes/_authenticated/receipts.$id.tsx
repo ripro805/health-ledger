@@ -5,7 +5,16 @@ import { useQuery } from "@tanstack/react-query";
 import { money, shortDate, dateTime, CENTER } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status-badge";
-import { Printer, FilePlus, ArrowLeft, DollarSign, History as HistoryIcon, Loader2, Activity, Download } from "lucide-react";
+import {
+  Printer,
+  FilePlus,
+  ArrowLeft,
+  DollarSign,
+  History as HistoryIcon,
+  Loader2,
+  Activity,
+  Download,
+} from "lucide-react";
 import { ReceivePaymentDialog } from "./receipts.index";
 import { z } from "zod";
 
@@ -16,10 +25,24 @@ export const Route = createFileRoute("/_authenticated/receipts/$id")({
 });
 
 interface ReceiptDetail {
-  id: string; receipt_number: string; created_at: string;
-  subtotal: number; discount_percentage: number; discount_amount: number;
-  grand_total: number; paid_amount: number; due_amount: number; payment_status: string;
-  patients: { patient_name: string; phone: string; age: number | null; gender: string | null; address: string | null; doctors: { doctor_name: string } | null } | null;
+  id: string;
+  receipt_number: string;
+  created_at: string;
+  subtotal: number;
+  discount_percentage: number;
+  discount_amount: number;
+  grand_total: number;
+  paid_amount: number;
+  due_amount: number;
+  payment_status: string;
+  patients: {
+    patient_name: string;
+    phone: string;
+    age: number | null;
+    gender: string | null;
+    address: string | null;
+    doctors: { doctor_name: string } | null;
+  } | null;
   receipt_items: { id: string; test_name: string; price: number }[];
   payments: { id: string; amount: number; payment_date: string }[];
 }
@@ -34,9 +57,13 @@ function ReceiptView() {
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["receipt", id],
     queryFn: async () => {
-      const { data, error } = await supabase.from("receipts")
-        .select("*, patients(patient_name,phone,age,gender,address,doctors(doctor_name)), receipt_items(id,test_name,price), payments(id,amount,payment_date)")
-        .eq("id", id).single();
+      const { data, error } = await supabase
+        .from("receipts")
+        .select(
+          "*, patients(patient_name,phone,age,gender,address,doctors(doctor_name)), receipt_items(id,test_name,price), payments(id,amount,payment_date)",
+        )
+        .eq("id", id)
+        .single();
       if (error) throw error;
       return data as unknown as ReceiptDetail;
     },
@@ -57,43 +84,50 @@ function ReceiptView() {
   }
 
   async function handleDownload() {
-    const element = document.querySelector('.print-area') as HTMLElement | null;
+    const element = document.querySelector(".print-area") as HTMLElement | null;
     if (!element) return;
 
     try {
       setDownloading(true);
-      const html2pdf = (await import('html2pdf.js')).default;
+      const html2pdf = (await import("html2pdf.js")).default;
 
       const opt = {
         margin: 10,
-        filename: `receipt_${data?.receipt_number || 'download'}.pdf`,
-        image: { type: 'jpeg' as const, quality: 0.98 },
+        filename: `receipt_${data?.receipt_number || "download"}.pdf`,
+        image: { type: "jpeg" as const, quality: 0.98 },
         html2canvas: {
           scale: 2,
           useCORS: true,
           onclone: (doc: Document) => {
-            const cvs = document.createElement('canvas');
-            cvs.width = 1; cvs.height = 1;
-            const ctx = cvs.getContext('2d', { willReadFrequently: true });
+            const cvs = document.createElement("canvas");
+            cvs.width = 1;
+            cvs.height = 1;
+            const ctx = cvs.getContext("2d", { willReadFrequently: true });
             if (!ctx) return;
+            const ctx2d = ctx;
             function fix(c: string): string {
-              if (!c || typeof c !== 'string' || (!c.includes('oklch') && !c.includes('oklab'))) return c;
+              if (!c || typeof c !== "string" || (!c.includes("oklch") && !c.includes("oklab")))
+                return c;
               return c.replace(/okl(?:ch|ab)\([^)]+\)/g, (match) => {
-                ctx.clearRect(0, 0, 1, 1);
-                ctx.fillStyle = match;
-                ctx.fillRect(0, 0, 1, 1);
-                const d = ctx.getImageData(0, 0, 1, 1).data;
+                ctx2d.clearRect(0, 0, 1, 1);
+                ctx2d.fillStyle = match;
+                ctx2d.fillRect(0, 0, 1, 1);
+                const d = ctx2d.getImageData(0, 0, 1, 1).data;
                 return `rgba(${d[0]}, ${d[1]}, ${d[2]}, ${d[3] / 255})`;
               });
             }
-            doc.querySelectorAll('*').forEach((el: Element) => {
+            doc.querySelectorAll("*").forEach((el: Element) => {
               try {
                 const htmlEl = el as HTMLElement;
                 const st = window.getComputedStyle(htmlEl);
                 for (let i = 0; i < st.length; i++) {
                   const prop = st[i];
                   const val = st.getPropertyValue(prop);
-                  if (val && typeof val === 'string' && (val.includes('oklch') || val.includes('oklab'))) {
+                  if (
+                    val &&
+                    typeof val === "string" &&
+                    (val.includes("oklch") || val.includes("oklab"))
+                  ) {
                     const priority = st.getPropertyPriority(prop);
                     htmlEl.style.setProperty(prop, fix(val), priority);
                   }
@@ -102,16 +136,17 @@ function ReceiptView() {
                 // Ignore SVG or weird elements getComputedStyle errors
               }
             });
-          }
+          },
         },
-        jsPDF: { unit: 'mm' as const, format: 'a4', orientation: 'portrait' as const }
+        jsPDF: { unit: "mm" as const, format: "a4", orientation: "portrait" as const },
       };
 
       await html2pdf().set(opt).from(element).save();
       navigate({ to: "/new-receipt" });
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("PDF generation error:", error);
-      alert("Failed to generate PDF: " + (error?.message || "Unknown error"));
+      const message = error instanceof Error ? error.message : "Unknown error";
+      alert("Failed to generate PDF: " + message);
     } finally {
       setDownloading(false);
     }
@@ -128,14 +163,25 @@ function ReceiptView() {
   }
 
   const status = data.payment_status;
-  const stampLabel = status === "paid" ? "PAID" : status === "partial" ? "PARTIALLY PAID" : "UNPAID";
-  const stampColor = status === "paid" ? "text-emerald-600" : status === "partial" ? "text-amber-600" : "text-red-500";
+  const stampLabel =
+    status === "paid" ? "PAID" : status === "partial" ? "PARTIALLY PAID" : "UNPAID";
+  const stampColor =
+    status === "paid"
+      ? "text-emerald-600"
+      : status === "partial"
+        ? "text-amber-600"
+        : "text-red-500";
 
   return (
     <div className="p-4 md:p-6 animate-fade-in">
       {/* Action Bar */}
       <div className="no-print flex flex-wrap items-center gap-2 mb-6">
-        <Button variant="ghost" size="sm" onClick={() => navigate({ to: "/receipts" })} className="text-muted-foreground hover:text-foreground">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate({ to: "/receipts" })}
+          className="text-muted-foreground hover:text-foreground"
+        >
           <ArrowLeft className="h-4 w-4 mr-1" />
           Back
         </Button>
@@ -149,7 +195,11 @@ function ReceiptView() {
           </Button>
         )}
         <Button variant="outline" size="sm" onClick={handleDownload} disabled={downloading}>
-          {downloading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Download className="h-4 w-4 mr-1" />}
+          {downloading ? (
+            <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+          ) : (
+            <Download className="h-4 w-4 mr-1" />
+          )}
           Download PDF
         </Button>
         <Button variant="outline" size="sm" onClick={handlePrint}>
@@ -171,22 +221,33 @@ function ReceiptView() {
           <div className={`stamp ${stampColor}`}>{stampLabel}</div>
 
           {/* Premium Header */}
-          <div className="p-8 text-white" style={{ background: "linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 50%, #2563EB 100%)" }}>
+          <div
+            className="p-8 text-white"
+            style={{ background: "linear-gradient(135deg, #1E3A8A 0%, #1D4ED8 50%, #2563EB 100%)" }}
+          >
             <div className="flex items-start justify-between gap-6">
               <div className="flex items-start gap-4">
                 <div className="h-14 w-14 rounded-2xl bg-white/15 grid place-items-center border border-white/20 backdrop-blur-sm flex-shrink-0">
                   <Activity className="h-7 w-7 text-white" />
                 </div>
                 <div>
-                  <div className="text-2xl font-bold leading-tight tracking-tight">{CENTER.name}</div>
+                  <div className="text-2xl font-bold leading-tight tracking-tight">
+                    {CENTER.name}
+                  </div>
                   <div className="text-blue-100/90 text-sm mt-1">{CENTER.address}</div>
-                  <div className="text-blue-100/80 text-xs mt-0.5">{CENTER.phone} • {CENTER.email}</div>
+                  <div className="text-blue-100/80 text-xs mt-0.5">
+                    {CENTER.phone} • {CENTER.email}
+                  </div>
                 </div>
               </div>
               <div className="text-right flex-shrink-0">
-                <div className="text-xs font-semibold uppercase tracking-widest text-blue-200/80 mb-1">Receipt</div>
+                <div className="text-xs font-semibold uppercase tracking-widest text-blue-200/80 mb-1">
+                  Receipt
+                </div>
                 <div className="font-mono text-xl font-bold">{data.receipt_number}</div>
-                <div className="text-blue-100/90 text-xs mt-2">Date: {shortDate(data.created_at)}</div>
+                <div className="text-blue-100/90 text-xs mt-2">
+                  Date: {shortDate(data.created_at)}
+                </div>
                 <div className="text-blue-100/70 text-xs">Printed: {dateTime(new Date())}</div>
               </div>
             </div>
@@ -197,7 +258,9 @@ function ReceiptView() {
             {/* Patient Info */}
             <section>
               <div className="flex items-center gap-2 mb-3">
-                <div className="text-xs uppercase tracking-widest text-slate-400 font-bold">Patient Information</div>
+                <div className="text-xs uppercase tracking-widest text-slate-400 font-bold">
+                  Patient Information
+                </div>
                 <div className="flex-1 h-px bg-slate-100" />
               </div>
               <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm">
@@ -213,15 +276,21 @@ function ReceiptView() {
             {/* Tests Table */}
             <section>
               <div className="flex items-center gap-2 mb-3">
-                <div className="text-xs uppercase tracking-widest text-slate-400 font-bold">Tests & Services</div>
+                <div className="text-xs uppercase tracking-widest text-slate-400 font-bold">
+                  Tests & Services
+                </div>
                 <div className="flex-1 h-px bg-slate-100" />
               </div>
               <table className="w-full text-sm">
                 <thead>
                   <tr className="bg-slate-50 text-slate-500 text-xs uppercase">
-                    <th className="text-left px-4 py-3 rounded-l-lg font-semibold tracking-wide w-12">SL</th>
+                    <th className="text-left px-4 py-3 rounded-l-lg font-semibold tracking-wide w-12">
+                      SL
+                    </th>
                     <th className="text-left px-4 py-3 font-semibold tracking-wide">Test Name</th>
-                    <th className="text-right px-4 py-3 rounded-r-lg font-semibold tracking-wide w-36">Price</th>
+                    <th className="text-right px-4 py-3 rounded-r-lg font-semibold tracking-wide w-36">
+                      Price
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -229,7 +298,9 @@ function ReceiptView() {
                     <tr key={it.id} className={i % 2 === 1 ? "bg-slate-50/50" : ""}>
                       <td className="px-4 py-2.5 text-slate-400 font-medium text-xs">{i + 1}</td>
                       <td className="px-4 py-2.5 font-medium text-slate-800">{it.test_name}</td>
-                      <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-slate-800">{money(it.price)}</td>
+                      <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-slate-800">
+                        {money(it.price)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -244,14 +315,18 @@ function ReceiptView() {
                   <>
                     <div className="flex items-center gap-2 mb-3">
                       <HistoryIcon className="h-3 w-3 text-slate-400" />
-                      <div className="text-xs uppercase tracking-widest text-slate-400 font-bold">Payment History</div>
+                      <div className="text-xs uppercase tracking-widest text-slate-400 font-bold">
+                        Payment History
+                      </div>
                     </div>
                     <div className="rounded-xl border border-slate-100 overflow-hidden">
                       <ul className="divide-y divide-slate-100">
                         {data.payments.map((p) => (
                           <li key={p.id} className="flex justify-between px-4 py-2.5 text-xs">
                             <span className="text-slate-500">{dateTime(p.payment_date)}</span>
-                            <span className="font-semibold tabular-nums text-emerald-600">{money(p.amount)}</span>
+                            <span className="font-semibold tabular-nums text-emerald-600">
+                              {money(p.amount)}
+                            </span>
                           </li>
                         ))}
                       </ul>
@@ -264,7 +339,11 @@ function ReceiptView() {
               <div className="space-y-2 text-sm">
                 <SumRow label="Subtotal" value={money(data.subtotal)} />
                 {data.discount_amount > 0 && (
-                  <SumRow label={`Discount (${data.discount_percentage}%)`} value={`- ${money(data.discount_amount)}`} muted />
+                  <SumRow
+                    label={`Discount (${data.discount_percentage}%)`}
+                    value={`- ${money(data.discount_amount)}`}
+                    muted
+                  />
                 )}
                 <div className="border-t border-slate-100 pt-2">
                   <SumRow label="Grand Total" value={money(data.grand_total)} bold />
@@ -296,11 +375,20 @@ function ReceiptView() {
       </div>
 
       <ReceivePaymentDialog
-        target={payOpen ? {
-          id: data.id, receipt_number: data.receipt_number, grand_total: data.grand_total,
-          paid_amount: data.paid_amount, due_amount: data.due_amount, payment_status: data.payment_status,
-          created_at: data.created_at, patients: null as never,
-        } : null}
+        target={
+          payOpen
+            ? {
+                id: data.id,
+                receipt_number: data.receipt_number,
+                grand_total: data.grand_total,
+                paid_amount: data.paid_amount,
+                due_amount: data.due_amount,
+                payment_status: data.payment_status,
+                created_at: data.created_at,
+                patients: null as never,
+              }
+            : null
+        }
         onClose={() => setPayOpen(false)}
         onDone={() => refetch()}
       />
@@ -317,11 +405,29 @@ function InfoRow({ label, value }: { label: string; value?: string | null }) {
   );
 }
 
-function SumRow({ label, value, bold, muted, green, red }: { label: string; value: string; bold?: boolean; muted?: boolean; green?: boolean; red?: boolean }) {
+function SumRow({
+  label,
+  value,
+  bold,
+  muted,
+  green,
+  red,
+}: {
+  label: string;
+  value: string;
+  bold?: boolean;
+  muted?: boolean;
+  green?: boolean;
+  red?: boolean;
+}) {
   return (
-    <div className={`flex justify-between ${bold ? "font-bold text-base text-slate-900" : "text-slate-600"}`}>
+    <div
+      className={`flex justify-between ${bold ? "font-bold text-base text-slate-900" : "text-slate-600"}`}
+    >
       <span>{label}</span>
-      <span className={`tabular-nums ${green ? "text-emerald-600 font-semibold" : red ? "text-red-500 font-semibold" : muted ? "text-slate-400" : ""}`}>
+      <span
+        className={`tabular-nums ${green ? "text-emerald-600 font-semibold" : red ? "text-red-500 font-semibold" : muted ? "text-slate-400" : ""}`}
+      >
         {value}
       </span>
     </div>

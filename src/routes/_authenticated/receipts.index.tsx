@@ -5,7 +5,13 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/status-badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { money, shortDate, dateTime } from "@/lib/format";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
@@ -27,7 +33,9 @@ function ReceiptsList() {
     queryFn: async () => {
       let query = supabase
         .from("receipts")
-        .select("id,receipt_number,grand_total,paid_amount,due_amount,payment_status,created_at,patients(patient_name,phone,doctors(doctor_name))")
+        .select(
+          "id,receipt_number,grand_total,paid_amount,due_amount,payment_status,created_at,patients(patient_name,phone,doctors(doctor_name))",
+        )
         .order("created_at", { ascending: false })
         .limit(200);
       if (status) query = query.eq("payment_status", status);
@@ -36,11 +44,12 @@ function ReceiptsList() {
       let rows = data as unknown as ReceiptRow[];
       const s = q.trim().toLowerCase();
       if (s) {
-        rows = rows.filter((r) =>
-          r.receipt_number.toLowerCase().includes(s) ||
-          r.patients?.patient_name?.toLowerCase().includes(s) ||
-          r.patients?.phone?.includes(s) ||
-          r.patients?.doctors?.doctor_name?.toLowerCase().includes(s)
+        rows = rows.filter(
+          (r) =>
+            r.receipt_number.toLowerCase().includes(s) ||
+            r.patients?.patient_name?.toLowerCase().includes(s) ||
+            r.patients?.phone?.includes(s) ||
+            r.patients?.doctors?.doctor_name?.toLowerCase().includes(s),
         );
       }
       return rows;
@@ -61,7 +70,9 @@ function ReceiptsList() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Receipts</h1>
-          <p className="text-sm text-muted-foreground mt-0.5">Search and manage all patient receipts.</p>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Search and manage all patient receipts.
+          </p>
         </div>
         <Button asChild>
           <Link to="/new-receipt">
@@ -138,7 +149,9 @@ function ReceiptsList() {
             </div>
             <div>
               <div className="font-semibold text-foreground">No receipts found</div>
-              <div className="text-sm text-muted-foreground mt-1">Try adjusting your search or filter criteria.</div>
+              <div className="text-sm text-muted-foreground mt-1">
+                Try adjusting your search or filter criteria.
+              </div>
             </div>
           </div>
         )}
@@ -152,24 +165,52 @@ function ReceiptsList() {
                 className={`group flex flex-col md:grid md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_auto_auto_auto_auto] gap-1 md:gap-0 px-6 py-3.5 hover:bg-secondary/30 transition-colors duration-100 ${idx % 2 === 1 ? "bg-secondary/10" : ""}`}
               >
                 {/* Mobile label layout + desktop grid */}
-                <div className="font-mono text-xs text-primary font-semibold md:self-center">{r.receipt_number}</div>
-                <div className="text-xs text-muted-foreground md:self-center md:px-2">{shortDate(r.created_at)}</div>
-                <div className="font-medium text-sm md:self-center md:px-2">{r.patients?.patient_name}</div>
-                <div className="text-xs text-muted-foreground md:self-center md:px-2">{r.patients?.phone}</div>
-                <div className="text-xs text-muted-foreground md:self-center md:px-2">{r.patients?.doctors?.doctor_name}</div>
-                <div className="text-right tabular-nums text-sm font-semibold md:self-center md:px-2">{money(r.grand_total)}</div>
-                <div className="text-right tabular-nums text-sm text-emerald-600 font-medium md:self-center md:px-2">{money(r.paid_amount)}</div>
-                <div className="text-right tabular-nums text-sm text-red-500 font-medium md:self-center md:px-2">{money(r.due_amount)}</div>
-                <div className="md:self-center md:px-2"><StatusBadge status={r.payment_status} /></div>
+                <div className="font-mono text-xs text-primary font-semibold md:self-center">
+                  {r.receipt_number}
+                </div>
+                <div className="text-xs text-muted-foreground md:self-center md:px-2">
+                  {shortDate(r.created_at)}
+                </div>
+                <div className="font-medium text-sm md:self-center md:px-2">
+                  {r.patients?.patient_name}
+                </div>
+                <div className="text-xs text-muted-foreground md:self-center md:px-2">
+                  {r.patients?.phone}
+                </div>
+                <div className="text-xs text-muted-foreground md:self-center md:px-2">
+                  {r.patients?.doctors?.doctor_name}
+                </div>
+                <div className="text-right tabular-nums text-sm font-semibold md:self-center md:px-2">
+                  {money(r.grand_total)}
+                </div>
+                <div className="text-right tabular-nums text-sm text-emerald-600 font-medium md:self-center md:px-2">
+                  {money(r.paid_amount)}
+                </div>
+                <div className="text-right tabular-nums text-sm text-red-500 font-medium md:self-center md:px-2">
+                  {money(r.due_amount)}
+                </div>
+                <div className="md:self-center md:px-2">
+                  <StatusBadge status={r.payment_status} />
+                </div>
                 <div className="flex gap-1 justify-end md:self-center">
                   <Button asChild size="icon" variant="ghost" title="View" className="h-8 w-8">
-                    <Link to="/receipts/$id" params={{ id: r.id }}><Eye className="h-3.5 w-3.5" /></Link>
+                    <Link to="/receipts/$id" params={{ id: r.id }}>
+                      <Eye className="h-3.5 w-3.5" />
+                    </Link>
                   </Button>
                   <Button asChild size="icon" variant="ghost" title="Print" className="h-8 w-8">
-                    <Link to="/receipts/$id" params={{ id: r.id }} search={{ print: 1 }}><Printer className="h-3.5 w-3.5" /></Link>
+                    <Link to="/receipts/$id" params={{ id: r.id }} search={{ print: 1 }}>
+                      <Printer className="h-3.5 w-3.5" />
+                    </Link>
                   </Button>
                   {r.due_amount > 0 && (
-                    <Button size="icon" variant="ghost" title="Receive Payment" className="h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50" onClick={() => setPayTarget(r)}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      title="Receive Payment"
+                      className="h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
+                      onClick={() => setPayTarget(r)}
+                    >
                       <DollarSign className="h-3.5 w-3.5" />
                     </Button>
                   )}
@@ -187,18 +228,35 @@ function ReceiptsList() {
         )}
       </div>
 
-      <ReceivePaymentDialog target={payTarget} onClose={() => setPayTarget(null)} onDone={() => qc.invalidateQueries({ queryKey: ["receipts"] })} />
+      <ReceivePaymentDialog
+        target={payTarget}
+        onClose={() => setPayTarget(null)}
+        onDone={() => qc.invalidateQueries({ queryKey: ["receipts"] })}
+      />
     </div>
   );
 }
 
 interface ReceiptRow {
-  id: string; receipt_number: string; grand_total: number; paid_amount: number; due_amount: number;
-  payment_status: string; created_at: string;
+  id: string;
+  receipt_number: string;
+  grand_total: number;
+  paid_amount: number;
+  due_amount: number;
+  payment_status: string;
+  created_at: string;
   patients: { patient_name: string; phone: string; doctors: { doctor_name: string } | null } | null;
 }
 
-export function ReceivePaymentDialog({ target, onClose, onDone }: { target: ReceiptRow | null; onClose: () => void; onDone?: () => void }) {
+export function ReceivePaymentDialog({
+  target,
+  onClose,
+  onDone,
+}: {
+  target: ReceiptRow | null;
+  onClose: () => void;
+  onDone?: () => void;
+}) {
   const [amount, setAmount] = useState("");
   const [saving, setSaving] = useState(false);
   const { data: session } = useSession();
@@ -206,7 +264,11 @@ export function ReceivePaymentDialog({ target, onClose, onDone }: { target: Rece
     queryKey: ["payments", target?.id],
     enabled: !!target,
     queryFn: async () => {
-      const { data, error } = await supabase.from("payments").select("id,amount,payment_date").eq("receipt_id", target!.id).order("payment_date");
+      const { data, error } = await supabase
+        .from("payments")
+        .select("id,amount,payment_date")
+        .eq("receipt_id", target!.id)
+        .order("payment_date");
       if (error) throw error;
       return data as { id: string; amount: number; payment_date: string }[];
     },
@@ -217,11 +279,15 @@ export function ReceivePaymentDialog({ target, onClose, onDone }: { target: Rece
     if (!a || a <= 0) return toast.error("Enter a valid amount");
     if (target && a > target.due_amount) return toast.error("Cannot exceed due amount");
     setSaving(true);
-    const { error } = await supabase.from("payments").insert({ receipt_id: target!.id, amount: a, received_by: session?.user?.id ?? null });
+    const { error } = await supabase
+      .from("payments")
+      .insert({ receipt_id: target!.id, amount: a, received_by: session?.user?.id ?? null });
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success("Payment received");
-    setAmount(""); onDone?.(); onClose();
+    setAmount("");
+    onDone?.();
+    onClose();
   }
 
   return (
@@ -239,12 +305,18 @@ export function ReceivePaymentDialog({ target, onClose, onDone }: { target: Rece
           {/* Receipt Summary */}
           <div className="grid grid-cols-3 gap-3">
             {[
-              { label: "Grand Total", value: money(target?.grand_total ?? 0), color: "text-foreground" },
+              {
+                label: "Grand Total",
+                value: money(target?.grand_total ?? 0),
+                color: "text-foreground",
+              },
               { label: "Paid", value: money(target?.paid_amount ?? 0), color: "text-emerald-600" },
               { label: "Due", value: money(target?.due_amount ?? 0), color: "text-red-500" },
             ].map(({ label, value, color }) => (
               <div key={label} className="bg-secondary rounded-xl p-3">
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">{label}</div>
+                <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">
+                  {label}
+                </div>
                 <div className={`font-bold tabular-nums ${color}`}>{value}</div>
               </div>
             ))}
@@ -273,7 +345,9 @@ export function ReceivePaymentDialog({ target, onClose, onDone }: { target: Rece
                 {history.map((h) => (
                   <li key={h.id} className="flex justify-between px-4 py-2.5 text-xs">
                     <span className="text-muted-foreground">{dateTime(h.payment_date)}</span>
-                    <span className="font-semibold tabular-nums text-emerald-600">{money(h.amount)}</span>
+                    <span className="font-semibold tabular-nums text-emerald-600">
+                      {money(h.amount)}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -281,7 +355,9 @@ export function ReceivePaymentDialog({ target, onClose, onDone }: { target: Rece
           )}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
           <Button onClick={submit} disabled={saving}>
             {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
             Confirm Payment

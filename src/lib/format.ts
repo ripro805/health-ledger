@@ -1,6 +1,12 @@
 export const money = (v: number | string | null | undefined) => {
   const n = typeof v === "string" ? parseFloat(v) : (v ?? 0);
-  return "৳" + (Number.isFinite(n) ? n : 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (
+    "৳" +
+    (Number.isFinite(n) ? n : 0).toLocaleString("en-IN", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })
+  );
 };
 
 export const shortDate = (d: string | Date) => {
@@ -10,7 +16,13 @@ export const shortDate = (d: string | Date) => {
 
 export const dateTime = (d: string | Date) => {
   const dt = typeof d === "string" ? new Date(d) : d;
-  return dt.toLocaleString("en-IN", { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  return dt.toLocaleString("en-IN", {
+    year: "numeric",
+    month: "short",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 };
 
 export const CENTER = {

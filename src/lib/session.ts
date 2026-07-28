@@ -19,7 +19,9 @@ export function useSession() {
     const { data: sub } = supabase.auth.onAuthStateChange(() => {
       qc.invalidateQueries({ queryKey: ["session"] });
     });
-    return () => { sub.subscription.unsubscribe(); };
+    return () => {
+      sub.subscription.unsubscribe();
+    };
   }, [qc]);
 
   return useQuery<SessionInfo>({

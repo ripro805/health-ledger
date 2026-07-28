@@ -6,11 +6,40 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
 import { toast } from "sonner";
-import { X, Loader2, Plus, Check, User, Phone, Calendar, MapPin, Stethoscope, FlaskConical, ChevronDown, ReceiptText, Percent, Wallet, ArrowRight } from "lucide-react";
+import {
+  X,
+  Loader2,
+  Plus,
+  Check,
+  User,
+  Phone,
+  Calendar,
+  MapPin,
+  Stethoscope,
+  FlaskConical,
+  ChevronDown,
+  ReceiptText,
+  Percent,
+  Wallet,
+  ArrowRight,
+} from "lucide-react";
 import { money } from "@/lib/format";
 import { useQuery } from "@tanstack/react-query";
 
@@ -19,14 +48,32 @@ export const Route = createFileRoute("/_authenticated/new-receipt")({
   head: () => ({ meta: [{ title: "New Receipt — MediBill" }] }),
 });
 
-interface Test { id: string; test_name: string; price: number; allow_discount: boolean; status: string }
-interface SelectedTest { key: string; test_id: string | null; test_name: string; price: number; allow_discount: boolean }
+interface Test {
+  id: string;
+  test_name: string;
+  price: number;
+  allow_discount: boolean;
+  status: string;
+}
+interface SelectedTest {
+  key: string;
+  test_id: string | null;
+  test_name: string;
+  price: number;
+  allow_discount: boolean;
+}
 
 function NewReceipt() {
   const { data: session } = useSession();
   const navigate = useNavigate();
 
-  const [patient, setPatient] = useState({ patient_name: "", phone: "", age: "", gender: "", address: "" });
+  const [patient, setPatient] = useState({
+    patient_name: "",
+    phone: "",
+    age: "",
+    gender: "",
+    address: "",
+  });
   const [doctorName, setDoctorName] = useState("");
   const [doctorOpen, setDoctorOpen] = useState(false);
   const [selected, setSelected] = useState<SelectedTest[]>([]);
@@ -38,7 +85,11 @@ function NewReceipt() {
   const { data: tests = [] } = useQuery({
     queryKey: ["tests-active"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("tests").select("*").eq("status", "active").order("test_name");
+      const { data, error } = await supabase
+        .from("tests")
+        .select("*")
+        .eq("status", "active")
+        .order("test_name");
       if (error) throw error;
       return data as Test[];
     },
@@ -46,34 +97,54 @@ function NewReceipt() {
   const { data: doctors = [] } = useQuery({
     queryKey: ["doctors-all"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("doctors").select("id,doctor_name").order("doctor_name");
+      const { data, error } = await supabase
+        .from("doctors")
+        .select("id,doctor_name")
+        .order("doctor_name");
       if (error) throw error;
       return data as { id: string; doctor_name: string }[];
     },
   });
 
   const subtotal = selected.reduce((s, t) => s + Number(t.price || 0), 0);
-  const discountableSubtotal = selected.filter((t) => t.allow_discount).reduce((s, t) => s + Number(t.price || 0), 0);
+  const discountableSubtotal = selected
+    .filter((t) => t.allow_discount)
+    .reduce((s, t) => s + Number(t.price || 0), 0);
   const pct = Math.min(100, Math.max(0, parseFloat(discountPct) || 0));
-  const discountAmount = +(discountableSubtotal * pct / 100).toFixed(2);
+  const discountAmount = +((discountableSubtotal * pct) / 100).toFixed(2);
   const grandTotal = +(subtotal - discountAmount).toFixed(2);
   const paid = Math.min(grandTotal, Math.max(0, parseFloat(paidAmount) || 0));
   const due = +(grandTotal - paid).toFixed(2);
-  const status: "paid" | "partial" | "unpaid" = paid <= 0 ? "unpaid" : due <= 0 ? "paid" : "partial";
+  const status: "paid" | "partial" | "unpaid" =
+    paid <= 0 ? "unpaid" : due <= 0 ? "paid" : "partial";
 
   useEffect(() => {
     if (parseFloat(paidAmount) > grandTotal) setPaidAmount(String(grandTotal));
   }, [grandTotal, paidAmount]);
 
   function addTest(t: Test) {
-    setSelected((s) => [...s, { key: crypto.randomUUID(), test_id: t.id, test_name: t.test_name, price: Number(t.price), allow_discount: t.allow_discount }]);
+    setSelected((s) => [
+      ...s,
+      {
+        key: crypto.randomUUID(),
+        test_id: t.id,
+        test_name: t.test_name,
+        price: Number(t.price),
+        allow_discount: t.allow_discount,
+      },
+    ]);
     setTestOpen(false);
   }
-  function removeTest(k: string) { setSelected((s) => s.filter((x) => x.key !== k)); }
+  function removeTest(k: string) {
+    setSelected((s) => s.filter((x) => x.key !== k));
+  }
 
   function clearAll() {
     setPatient({ patient_name: "", phone: "", age: "", gender: "", address: "" });
-    setDoctorName(""); setSelected([]); setDiscountPct("0"); setPaidAmount("0");
+    setDoctorName("");
+    setSelected([]);
+    setDiscountPct("0");
+    setPaidAmount("0");
   }
 
   async function save() {
@@ -85,7 +156,9 @@ function NewReceipt() {
     setSaving(true);
     try {
       const trimmed = doctorName.trim();
-      const existing = doctors.find((d) => d.doctor_name.trim().toLowerCase() === trimmed.toLowerCase());
+      const existing = doctors.find(
+        (d) => d.doctor_name.trim().toLowerCase() === trimmed.toLowerCase(),
+      );
       let doctorId: string;
       if (existing) {
         doctorId = existing.id;
@@ -99,36 +172,55 @@ function NewReceipt() {
         doctorId = newDoc.id;
       }
 
-      const { data: pt, error: pErr } = await supabase.from("patients").insert({
-        patient_name: patient.patient_name.trim(),
-        phone: patient.phone.trim(),
-        age: patient.age ? parseInt(patient.age) : null,
-        gender: patient.gender || null,
-        address: patient.address,
-        doctor_id: doctorId,
-      }).select("id").single();
+      const { data: pt, error: pErr } = await supabase
+        .from("patients")
+        .insert({
+          patient_name: patient.patient_name.trim(),
+          phone: patient.phone.trim(),
+          age: patient.age ? parseInt(patient.age) : null,
+          gender: patient.gender || null,
+          address: patient.address,
+          doctor_id: doctorId,
+        })
+        .select("id")
+        .single();
       if (pErr) throw pErr;
 
       const { data: numRes, error: nErr } = await supabase.rpc("next_receipt_number");
       if (nErr) throw nErr;
 
-      const { data: rec, error: rErr } = await supabase.from("receipts").insert({
-        receipt_number: numRes as unknown as string,
-        patient_id: pt.id,
-        subtotal, discount_percentage: pct, discount_amount: discountAmount,
-        grand_total: grandTotal, paid_amount: 0, due_amount: grandTotal, payment_status: "unpaid",
-        created_by: session?.user?.id ?? null,
-      }).select("id").single();
+      const { data: rec, error: rErr } = await supabase
+        .from("receipts")
+        .insert({
+          receipt_number: numRes as unknown as string,
+          patient_id: pt.id,
+          subtotal,
+          discount_percentage: pct,
+          discount_amount: discountAmount,
+          grand_total: grandTotal,
+          paid_amount: 0,
+          due_amount: grandTotal,
+          payment_status: "unpaid",
+          created_by: session?.user?.id ?? null,
+        })
+        .select("id")
+        .single();
       if (rErr) throw rErr;
 
       const items = selected.map((t) => ({
-        receipt_id: rec.id, test_id: t.test_id, test_name: t.test_name, price: t.price, allow_discount: t.allow_discount,
+        receipt_id: rec.id,
+        test_id: t.test_id,
+        test_name: t.test_name,
+        price: t.price,
+        allow_discount: t.allow_discount,
       }));
       const { error: iErr } = await supabase.from("receipt_items").insert(items);
       if (iErr) throw iErr;
 
       if (paid > 0) {
-        const { error: payErr } = await supabase.from("payments").insert({ receipt_id: rec.id, amount: paid, received_by: session?.user?.id ?? null });
+        const { error: payErr } = await supabase
+          .from("payments")
+          .insert({ receipt_id: rec.id, amount: paid, received_by: session?.user?.id ?? null });
         if (payErr) throw payErr;
       }
 
@@ -136,7 +228,9 @@ function NewReceipt() {
       navigate({ to: "/receipts/$id", params: { id: rec.id } });
     } catch (e) {
       toast.error((e as Error).message);
-    } finally { setSaving(false); }
+    } finally {
+      setSaving(false);
+    }
   }
 
   const statusColor = {
@@ -150,7 +244,9 @@ function NewReceipt() {
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">New Receipt</h1>
-        <p className="text-sm text-muted-foreground mt-0.5">Fill in patient information and tests to generate a receipt.</p>
+        <p className="text-sm text-muted-foreground mt-0.5">
+          Fill in patient information and tests to generate a receipt.
+        </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -160,7 +256,10 @@ function NewReceipt() {
           <section className="bg-card rounded-2xl border border-border shadow-[var(--shadow-card)] overflow-hidden">
             <div className="flex items-center gap-3 p-5 border-b border-border bg-secondary/30">
               <div className="h-9 w-9 rounded-xl bg-blue-50 flex items-center justify-center">
-                <User className="h-4.5 w-4.5 text-blue-600" style={{ width: "18px", height: "18px" }} />
+                <User
+                  className="h-4.5 w-4.5 text-blue-600"
+                  style={{ width: "18px", height: "18px" }}
+                />
               </div>
               <div>
                 <div className="font-semibold text-foreground text-sm">Patient Information</div>
@@ -169,7 +268,9 @@ function NewReceipt() {
             </div>
             <div className="p-5 grid gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Patient Name *</Label>
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Patient Name *
+                </Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -181,19 +282,25 @@ function NewReceipt() {
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Phone *</Label>
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Phone *
+                </Label>
                 <div className="relative">
                   <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     value={patient.phone}
-                    onChange={(e) => setPatient({ ...patient, phone: e.target.value.replace(/[^0-9+\-\s]/g, "") })}
+                    onChange={(e) =>
+                      setPatient({ ...patient, phone: e.target.value.replace(/[^0-9+\-\s]/g, "") })
+                    }
                     placeholder="+880 1700 000000"
                     className="pl-10"
                   />
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Age</Label>
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Age
+                </Label>
                 <div className="relative">
                   <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -207,8 +314,13 @@ function NewReceipt() {
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Gender</Label>
-                <Select value={patient.gender} onValueChange={(v) => setPatient({ ...patient, gender: v })}>
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Gender
+                </Label>
+                <Select
+                  value={patient.gender}
+                  onValueChange={(v) => setPatient({ ...patient, gender: v })}
+                >
                   <SelectTrigger className="rounded-xl border-input h-10">
                     <SelectValue placeholder="Select gender" />
                   </SelectTrigger>
@@ -220,7 +332,9 @@ function NewReceipt() {
                 </Select>
               </div>
               <div className="space-y-1.5 md:col-span-2">
-                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Address</Label>
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Address
+                </Label>
                 <div className="relative">
                   <MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                   <Textarea
@@ -233,40 +347,55 @@ function NewReceipt() {
                 </div>
               </div>
               <div className="space-y-1.5 md:col-span-2">
-                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Referring Doctor *</Label>
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Referring Doctor *
+                </Label>
                 <div className="relative">
                   <Stethoscope className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
                   <Input
                     value={doctorName}
-                    onChange={(e) => { setDoctorName(e.target.value); setDoctorOpen(true); }}
+                    onChange={(e) => {
+                      setDoctorName(e.target.value);
+                      setDoctorOpen(true);
+                    }}
                     onFocus={() => setDoctorOpen(true)}
                     onBlur={() => setTimeout(() => setDoctorOpen(false), 150)}
                     placeholder="Dr. Rahman (type to search or add new)"
                     autoComplete="off"
                     className="pl-10"
                   />
-                  {doctorOpen && doctorName.trim() && (() => {
-                    const q = doctorName.trim().toLowerCase();
-                    const matches = doctors
-                      .filter((d) => d.doctor_name.toLowerCase().includes(q) && d.doctor_name.toLowerCase() !== q)
-                      .slice(0, 6);
-                    if (matches.length === 0) return null;
-                    return (
-                      <div className="absolute z-50 mt-1 w-full rounded-xl border border-border bg-card shadow-lg overflow-hidden">
-                        {matches.map((d) => (
-                          <button
-                            type="button"
-                            key={d.id}
-                            className="w-full text-left px-4 py-2.5 text-sm hover:bg-secondary flex items-center gap-2 transition-colors"
-                            onMouseDown={(e) => { e.preventDefault(); setDoctorName(d.doctor_name); setDoctorOpen(false); }}
-                          >
-                            <Check className="h-3.5 w-3.5 text-emerald-500" />
-                            {d.doctor_name}
-                          </button>
-                        ))}
-                      </div>
-                    );
-                  })()}
+                  {doctorOpen &&
+                    doctorName.trim() &&
+                    (() => {
+                      const q = doctorName.trim().toLowerCase();
+                      const matches = doctors
+                        .filter(
+                          (d) =>
+                            d.doctor_name.toLowerCase().includes(q) &&
+                            d.doctor_name.toLowerCase() !== q,
+                        )
+                        .slice(0, 6);
+                      if (matches.length === 0) return null;
+                      return (
+                        <div className="absolute z-50 mt-1 w-full rounded-xl border border-border bg-card shadow-lg overflow-hidden">
+                          {matches.map((d) => (
+                            <button
+                              type="button"
+                              key={d.id}
+                              className="w-full text-left px-4 py-2.5 text-sm hover:bg-secondary flex items-center gap-2 transition-colors"
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                setDoctorName(d.doctor_name);
+                                setDoctorOpen(false);
+                              }}
+                            >
+                              <Check className="h-3.5 w-3.5 text-emerald-500" />
+                              {d.doctor_name}
+                            </button>
+                          ))}
+                        </div>
+                      );
+                    })()}
                 </div>
               </div>
             </div>
@@ -277,11 +406,16 @@ function NewReceipt() {
             <div className="flex items-center justify-between p-5 border-b border-border bg-secondary/30">
               <div className="flex items-center gap-3">
                 <div className="h-9 w-9 rounded-xl bg-emerald-50 flex items-center justify-center">
-                  <FlaskConical className="h-4.5 w-4.5 text-emerald-600" style={{ width: "18px", height: "18px" }} />
+                  <FlaskConical
+                    className="h-4.5 w-4.5 text-emerald-600"
+                    style={{ width: "18px", height: "18px" }}
+                  />
                 </div>
                 <div>
                   <div className="font-semibold text-foreground text-sm">Tests & Services</div>
-                  <div className="text-xs text-muted-foreground">{selected.length} test{selected.length !== 1 ? "s" : ""} selected</div>
+                  <div className="text-xs text-muted-foreground">
+                    {selected.length} test{selected.length !== 1 ? "s" : ""} selected
+                  </div>
                 </div>
               </div>
               <Popover open={testOpen} onOpenChange={setTestOpen}>
@@ -292,11 +426,16 @@ function NewReceipt() {
                     <ChevronDown className="h-3 w-3 opacity-60" />
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="p-0 w-[340px] rounded-xl border-border shadow-lg" align="end">
+                <PopoverContent
+                  className="p-0 w-[340px] rounded-xl border-border shadow-lg"
+                  align="end"
+                >
                   <Command>
                     <CommandInput placeholder="Search tests…" className="border-0 focus:ring-0" />
                     <CommandList>
-                      <CommandEmpty className="text-sm text-muted-foreground py-6 text-center">No tests found</CommandEmpty>
+                      <CommandEmpty className="text-sm text-muted-foreground py-6 text-center">
+                        No tests found
+                      </CommandEmpty>
                       <CommandGroup>
                         {tests.map((t) => (
                           <CommandItem
@@ -308,7 +447,9 @@ function NewReceipt() {
                               <FlaskConical className="h-3.5 w-3.5 text-emerald-500" />
                             </div>
                             <span className="flex-1 font-medium text-sm">{t.test_name}</span>
-                            <span className="text-xs font-semibold text-primary tabular-nums">{money(t.price)}</span>
+                            <span className="text-xs font-semibold text-primary tabular-nums">
+                              {money(t.price)}
+                            </span>
                           </CommandItem>
                         ))}
                       </CommandGroup>
@@ -324,7 +465,9 @@ function NewReceipt() {
                   <FlaskConical className="h-7 w-7 text-muted-foreground/30" />
                 </div>
                 <div className="text-sm font-semibold text-foreground">No tests added</div>
-                <div className="text-xs text-muted-foreground">Click "Add Test" to select tests for this receipt.</div>
+                <div className="text-xs text-muted-foreground">
+                  Click "Add Test" to select tests for this receipt.
+                </div>
               </div>
             ) : (
               <div className="divide-y divide-border/50">
@@ -336,7 +479,10 @@ function NewReceipt() {
                   <div />
                 </div>
                 {selected.map((t, i) => (
-                  <div key={t.key} className="grid grid-cols-[2rem_1fr_8rem_2.5rem] gap-3 items-center px-5 py-3 hover:bg-secondary/20 transition-colors group">
+                  <div
+                    key={t.key}
+                    className="grid grid-cols-[2rem_1fr_8rem_2.5rem] gap-3 items-center px-5 py-3 hover:bg-secondary/20 transition-colors group"
+                  >
                     <div className="text-sm text-muted-foreground font-medium">{i + 1}</div>
                     <div>
                       <div className="text-sm font-medium text-foreground">{t.test_name}</div>
@@ -346,7 +492,9 @@ function NewReceipt() {
                         </span>
                       )}
                     </div>
-                    <div className="text-right text-sm font-semibold tabular-nums text-foreground">{money(t.price)}</div>
+                    <div className="text-right text-sm font-semibold tabular-nums text-foreground">
+                      {money(t.price)}
+                    </div>
                     <button
                       onClick={() => removeTest(t.key)}
                       className="h-7 w-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-red-50 transition-all duration-150 opacity-0 group-hover:opacity-100"
@@ -357,7 +505,9 @@ function NewReceipt() {
                 ))}
                 {/* Total row */}
                 <div className="flex items-center justify-between px-5 py-3 bg-secondary/20">
-                  <span className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">{selected.length} test{selected.length !== 1 ? "s" : ""}</span>
+                  <span className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">
+                    {selected.length} test{selected.length !== 1 ? "s" : ""}
+                  </span>
                   <span className="font-bold text-foreground tabular-nums">{money(subtotal)}</span>
                 </div>
               </div>
@@ -371,7 +521,10 @@ function NewReceipt() {
           <section className="bg-card rounded-2xl border border-border shadow-[var(--shadow-card)] overflow-hidden sticky top-20">
             <div className="flex items-center gap-3 p-5 border-b border-border bg-secondary/30">
               <div className="h-9 w-9 rounded-xl bg-violet-50 flex items-center justify-center">
-                <ReceiptText className="h-4.5 w-4.5 text-violet-600" style={{ width: "18px", height: "18px" }} />
+                <ReceiptText
+                  className="h-4.5 w-4.5 text-violet-600"
+                  style={{ width: "18px", height: "18px" }}
+                />
               </div>
               <div>
                 <div className="font-semibold text-foreground text-sm">Payment Summary</div>
@@ -387,7 +540,9 @@ function NewReceipt() {
 
               {/* Discount Input */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Discount %</Label>
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Discount %
+                </Label>
                 <div className="relative">
                   <Percent className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -411,12 +566,16 @@ function NewReceipt() {
               {/* Grand Total */}
               <div className="flex items-center justify-between border-t border-border pt-3">
                 <span className="font-bold text-foreground">Grand Total</span>
-                <span className="text-lg font-bold tabular-nums text-foreground">{money(grandTotal)}</span>
+                <span className="text-lg font-bold tabular-nums text-foreground">
+                  {money(grandTotal)}
+                </span>
               </div>
 
               {/* Paid Amount Input */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Amount Paid</Label>
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  Amount Paid
+                </Label>
                 <div className="relative">
                   <Wallet className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -432,13 +591,19 @@ function NewReceipt() {
 
               <div className="flex items-center justify-between text-sm">
                 <span className="text-muted-foreground">Due Amount</span>
-                <span className={`font-bold tabular-nums ${due > 0 ? "text-red-500" : "text-emerald-600"}`}>{money(due)}</span>
+                <span
+                  className={`font-bold tabular-nums ${due > 0 ? "text-red-500" : "text-emerald-600"}`}
+                >
+                  {money(due)}
+                </span>
               </div>
 
               {/* Status Badge */}
               <div className="flex items-center justify-between pt-1">
                 <span className="text-xs text-muted-foreground font-medium">Payment Status</span>
-                <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide border ${statusColor}`}>
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide border ${statusColor}`}
+                >
                   {status === "partial" ? "Partially Paid" : status}
                 </span>
               </div>
@@ -446,11 +611,7 @@ function NewReceipt() {
 
             {/* Action Buttons */}
             <div className="p-5 pt-0 space-y-2.5">
-              <Button
-                className="w-full h-11 text-sm"
-                disabled={saving}
-                onClick={save}
-              >
+              <Button className="w-full h-11 text-sm" disabled={saving} onClick={save}>
                 {saving ? (
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
                 ) : (
@@ -458,11 +619,7 @@ function NewReceipt() {
                 )}
                 Save Receipt
               </Button>
-              <Button
-                variant="outline"
-                className="w-full"
-                onClick={clearAll}
-              >
+              <Button variant="outline" className="w-full" onClick={clearAll}>
                 Clear All
               </Button>
             </div>
