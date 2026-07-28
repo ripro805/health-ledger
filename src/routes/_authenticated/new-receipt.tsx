@@ -154,34 +154,37 @@ function NewReceipt() {
             <div className="space-y-2 md:col-span-2"><Label>Address</Label><Textarea rows={2} value={patient.address} onChange={(e) => setPatient({ ...patient, address: e.target.value })} /></div>
             <div className="space-y-2 md:col-span-2">
               <Label>Referring Doctor *</Label>
-              <Popover open={doctorOpen} onOpenChange={setDoctorOpen}>
-                <PopoverTrigger asChild>
-                  <Button type="button" variant="outline" role="combobox" className="w-full justify-between font-normal">
-                    {doctorName || <span className="text-muted-foreground">Select a doctor…</span>}
-                    <Plus className="h-4 w-4 opacity-50" />
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="p-0 w-[--radix-popover-trigger-width]" align="start">
-                  <Command>
-                    <CommandInput placeholder="Search doctor…" />
-                    <CommandList>
-                      <CommandEmpty>
-                        <div className="px-3 py-4 text-sm text-muted-foreground">
-                          No doctor found. Ask an admin to add doctors from the Doctors page.
-                        </div>
-                      </CommandEmpty>
-                      <CommandGroup>
-                        {doctors.map((d) => (
-                          <CommandItem key={d.id} value={d.doctor_name} onSelect={() => { setDoctorName(d.doctor_name); setDoctorOpen(false); }}>
-                            <Check className={"mr-2 h-4 w-4 " + (doctorName === d.doctor_name ? "opacity-100" : "opacity-0")} />
-                            {d.doctor_name}
-                          </CommandItem>
-                        ))}
-                      </CommandGroup>
-                    </CommandList>
-                  </Command>
-                </PopoverContent>
-              </Popover>
+              <div className="relative">
+                <Input
+                  value={doctorName}
+                  onChange={(e) => { setDoctorName(e.target.value); setDoctorOpen(true); }}
+                  onFocus={() => setDoctorOpen(true)}
+                  onBlur={() => setTimeout(() => setDoctorOpen(false), 150)}
+                  placeholder="Enter Referring Doctor Name (e.g. Dr. Rahman)"
+                  autoComplete="off"
+                />
+                {doctorOpen && doctorName.trim() && (() => {
+                  const q = doctorName.trim().toLowerCase();
+                  const matches = doctors
+                    .filter((d) => d.doctor_name.toLowerCase().includes(q) && d.doctor_name.toLowerCase() !== q)
+                    .slice(0, 6);
+                  if (matches.length === 0) return null;
+                  return (
+                    <div className="absolute z-50 mt-1 w-full rounded-md border bg-popover shadow-md">
+                      {matches.map((d) => (
+                        <button
+                          type="button"
+                          key={d.id}
+                          className="w-full text-left px-3 py-2 text-sm hover:bg-accent"
+                          onMouseDown={(e) => { e.preventDefault(); setDoctorName(d.doctor_name); setDoctorOpen(false); }}
+                        >
+                          {d.doctor_name}
+                        </button>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
             </div>
           </CardContent>
         </Card>
