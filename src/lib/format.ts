@@ -1,6 +1,6 @@
 export const money = (v: number | string | null | undefined) => {
   const n = typeof v === "string" ? parseFloat(v) : (v ?? 0);
-  return "₹" + (Number.isFinite(n) ? n : 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return "৳" + (Number.isFinite(n) ? n : 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
 
 export const shortDate = (d: string | Date) => {
