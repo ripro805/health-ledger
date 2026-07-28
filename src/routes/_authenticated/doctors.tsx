@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useState } from "react";
-import { Loader2, Pencil, Trash2 } from "lucide-react";
+import { Loader2, Pencil, Trash2, Plus } from "lucide-react";
 import { useSession } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/doctors")({
@@ -23,6 +23,8 @@ function DoctorsPage() {
   const { data: session } = useSession();
   const qc = useQueryClient();
   const [editing, setEditing] = useState<Doctor | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [newName, setNewName] = useState("");
   const { data = [], isLoading } = useQuery({
     queryKey: ["doctors"],
     queryFn: async () => {
@@ -31,14 +33,19 @@ function DoctorsPage() {
       return data as (Doctor & { patients: { id: string; receipts: { grand_total: number }[] }[] })[];
     },
   });
+  const create = useMutation({
+    mutationFn: async (name: string) => { const { error } = await supabase.from("doctors").insert({ doctor_name: name }); if (error) throw error; },
+    onSuccess: () => { toast.success("Doctor added"); qc.invalidateQueries({ queryKey: ["doctors"] }); qc.invalidateQueries({ queryKey: ["doctors-all"] }); setAdding(false); setNewName(""); },
+    onError: (e) => toast.error((e as Error).message),
+  });
   const update = useMutation({
     mutationFn: async (d: Doctor) => { const { error } = await supabase.from("doctors").update({ doctor_name: d.doctor_name }).eq("id", d.id); if (error) throw error; },
-    onSuccess: () => { toast.success("Updated"); qc.invalidateQueries({ queryKey: ["doctors"] }); setEditing(null); },
+    onSuccess: () => { toast.success("Updated"); qc.invalidateQueries({ queryKey: ["doctors"] }); qc.invalidateQueries({ queryKey: ["doctors-all"] }); setEditing(null); },
     onError: (e) => toast.error((e as Error).message),
   });
   const del = useMutation({
     mutationFn: async (id: string) => { const { error } = await supabase.from("doctors").delete().eq("id", id); if (error) throw error; },
-    onSuccess: () => { toast.success("Deleted"); qc.invalidateQueries({ queryKey: ["doctors"] }); },
+    onSuccess: () => { toast.success("Deleted"); qc.invalidateQueries({ queryKey: ["doctors"] }); qc.invalidateQueries({ queryKey: ["doctors-all"] }); },
     onError: (e) => toast.error((e as Error).message),
   });
 
@@ -47,7 +54,10 @@ function DoctorsPage() {
   return (
     <div className="p-4 md:p-6 space-y-4">
       <Card>
-        <CardHeader><CardTitle>Doctors</CardTitle></CardHeader>
+        <CardHeader className="flex-row items-center justify-between">
+          <CardTitle>Doctors</CardTitle>
+          <Button size="sm" onClick={() => setAdding(true)}><Plus className="h-4 w-4 mr-1" />Add Doctor</Button>
+        </CardHeader>
         <CardContent className="p-0">
           <Table>
             <TableHeader><TableRow>
@@ -62,7 +72,7 @@ function DoctorsPage() {
                   <TableRow key={d.id}>
                     <TableCell className="font-medium">{d.doctor_name}</TableCell>
                     <TableCell>{d.patients.length}</TableCell>
-                    <TableCell className="text-right tabular-nums">₹{total.toLocaleString("en-IN")}</TableCell>
+                    <TableCell className="text-right tabular-nums">৳{total.toLocaleString("en-IN")}</TableCell>
                     <TableCell className="text-right">
                       <Button size="icon" variant="ghost" onClick={() => setEditing(d)}><Pencil className="h-4 w-4" /></Button>
                       <Button size="icon" variant="ghost" onClick={() => confirm(`Delete ${d.doctor_name}?`) && del.mutate(d.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
@@ -74,6 +84,17 @@ function DoctorsPage() {
           </Table>
         </CardContent>
       </Card>
+
+      <Dialog open={adding} onOpenChange={(o) => { if (!o) { setAdding(false); setNewName(""); } }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Add doctor</DialogTitle></DialogHeader>
+          <div className="space-y-2"><Label>Name</Label><Input autoFocus value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="Dr. Full Name" /></div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setAdding(false); setNewName(""); }}>Cancel</Button>
+            <Button disabled={create.isPending || !newName.trim()} onClick={() => create.mutate(newName.trim())}>Add</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
         <DialogContent>

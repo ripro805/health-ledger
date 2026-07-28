@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/session";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -54,11 +54,8 @@ function NewReceipt() {
     },
   });
 
-  const doctorMatches = useMemo(() => {
-    const q = doctorName.trim().toLowerCase();
-    if (!q) return doctors.slice(0, 8);
-    return doctors.filter((d) => d.doctor_name.toLowerCase().includes(q)).slice(0, 8);
-  }, [doctorName, doctors]);
+
+
 
   const subtotal = selected.reduce((s, t) => s + Number(t.price || 0), 0);
   const discountableSubtotal = selected.filter((t) => t.allow_discount).reduce((s, t) => s + Number(t.price || 0), 0);
@@ -87,20 +84,14 @@ function NewReceipt() {
   async function save() {
     if (!patient.patient_name.trim()) return toast.error("Patient name is required");
     if (!patient.phone.trim()) return toast.error("Phone is required");
-    if (!doctorName.trim()) return toast.error("Doctor name is required");
+    if (!doctorName.trim()) return toast.error("Please select a doctor");
     if (selected.length === 0) return toast.error("Select at least one test");
 
     setSaving(true);
     try {
-      // Doctor upsert (case-insensitive via generated key)
-      const nameKey = doctorName.trim().toLowerCase();
-      const existing = doctors.find((d) => d.doctor_name.trim().toLowerCase() === nameKey);
-      let doctorId = existing?.id ?? null;
-      if (!doctorId) {
-        const { data: doc, error } = await supabase.from("doctors").insert({ doctor_name: doctorName.trim() }).select("id").single();
-        if (error) throw error;
-        doctorId = doc.id;
-      }
+      const existing = doctors.find((d) => d.doctor_name.trim().toLowerCase() === doctorName.trim().toLowerCase());
+      if (!existing) throw new Error("Selected doctor not found. Please pick from the list.");
+      const doctorId = existing.id;
 
       const { data: pt, error: pErr } = await supabase.from("patients").insert({
         patient_name: patient.patient_name.trim(),
@@ -162,24 +153,33 @@ function NewReceipt() {
             </div>
             <div className="space-y-2 md:col-span-2"><Label>Address</Label><Textarea rows={2} value={patient.address} onChange={(e) => setPatient({ ...patient, address: e.target.value })} /></div>
             <div className="space-y-2 md:col-span-2">
-              <Label>Doctor Name *</Label>
+              <Label>Referring Doctor *</Label>
               <Popover open={doctorOpen} onOpenChange={setDoctorOpen}>
                 <PopoverTrigger asChild>
-                  <Input value={doctorName} onChange={(e) => { setDoctorName(e.target.value); setDoctorOpen(true); }} onFocus={() => setDoctorOpen(true)} placeholder="Type to search or add new" />
+                  <Button type="button" variant="outline" role="combobox" className="w-full justify-between font-normal">
+                    {doctorName || <span className="text-muted-foreground">Select a doctor…</span>}
+                    <Plus className="h-4 w-4 opacity-50" />
+                  </Button>
                 </PopoverTrigger>
-                <PopoverContent className="p-0 w-[--radix-popover-trigger-width]" onOpenAutoFocus={(e) => e.preventDefault()}>
-                  {doctorMatches.length ? (
-                    <ul className="max-h-56 overflow-auto py-1">
-                      {doctorMatches.map((d) => (
-                        <li key={d.id}>
-                          <button type="button" className="w-full text-left px-3 py-2 text-sm hover:bg-accent hover:text-accent-foreground"
-                            onClick={() => { setDoctorName(d.doctor_name); setDoctorOpen(false); }}>{d.doctor_name}</button>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <div className="px-3 py-2 text-sm text-muted-foreground">New doctor "{doctorName}" will be created</div>
-                  )}
+                <PopoverContent className="p-0 w-[--radix-popover-trigger-width]" align="start">
+                  <Command>
+                    <CommandInput placeholder="Search doctor…" />
+                    <CommandList>
+                      <CommandEmpty>
+                        <div className="px-3 py-4 text-sm text-muted-foreground">
+                          No doctor found. Ask an admin to add doctors from the Doctors page.
+                        </div>
+                      </CommandEmpty>
+                      <CommandGroup>
+                        {doctors.map((d) => (
+                          <CommandItem key={d.id} value={d.doctor_name} onSelect={() => { setDoctorName(d.doctor_name); setDoctorOpen(false); }}>
+                            <Check className={"mr-2 h-4 w-4 " + (doctorName === d.doctor_name ? "opacity-100" : "opacity-0")} />
+                            {d.doctor_name}
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
                 </PopoverContent>
               </Popover>
             </div>
