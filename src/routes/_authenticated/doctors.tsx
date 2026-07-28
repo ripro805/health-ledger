@@ -62,7 +62,7 @@ function DoctorsPage() {
                   <TableRow key={d.id}>
                     <TableCell className="font-medium">{d.doctor_name}</TableCell>
                     <TableCell>{d.patients.length}</TableCell>
-                    <TableCell className="text-right tabular-nums">₹{total.toLocaleString("en-IN")}</TableCell>
+                    <TableCell className="text-right tabular-nums">৳{total.toLocaleString("en-IN")}</TableCell>
                     <TableCell className="text-right">
                       <Button size="icon" variant="ghost" onClick={() => setEditing(d)}><Pencil className="h-4 w-4" /></Button>
                       <Button size="icon" variant="ghost" onClick={() => confirm(`Delete ${d.doctor_name}?`) && del.mutate(d.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
