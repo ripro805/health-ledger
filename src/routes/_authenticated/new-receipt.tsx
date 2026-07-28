@@ -2,17 +2,15 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/lib/session";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { toast } from "sonner";
-import { X, Loader2, Plus, Check } from "lucide-react";
+import { X, Loader2, Plus, Check, User, Phone, Calendar, MapPin, Stethoscope, FlaskConical, ChevronDown, ReceiptText, Percent, Wallet, ArrowRight } from "lucide-react";
 import { money } from "@/lib/format";
 import { useQuery } from "@tanstack/react-query";
 
@@ -54,9 +52,6 @@ function NewReceipt() {
     },
   });
 
-
-
-
   const subtotal = selected.reduce((s, t) => s + Number(t.price || 0), 0);
   const discountableSubtotal = selected.filter((t) => t.allow_discount).reduce((s, t) => s + Number(t.price || 0), 0);
   const pct = Math.min(100, Math.max(0, parseFloat(discountPct) || 0));
@@ -97,7 +92,7 @@ function NewReceipt() {
       } else {
         const { data: newDoc, error: dErr } = await supabase
           .from("doctors")
-          .insert({ doctor_name: trimmed, doctor_name_key: trimmed.toLowerCase() })
+          .insert({ doctor_name: trimmed })
           .select("id")
           .single();
         if (dErr) throw dErr;
@@ -137,157 +132,343 @@ function NewReceipt() {
         if (payErr) throw payErr;
       }
 
-      toast.success("Receipt saved");
+      toast.success("Receipt saved successfully");
       navigate({ to: "/receipts/$id", params: { id: rec.id } });
     } catch (e) {
       toast.error((e as Error).message);
     } finally { setSaving(false); }
   }
 
+  const statusColor = {
+    paid: "bg-emerald-100 text-emerald-700 border-emerald-200",
+    partial: "bg-amber-100 text-amber-700 border-amber-200",
+    unpaid: "bg-red-100 text-red-700 border-red-200",
+  }[status];
+
   return (
-    <div className="p-4 md:p-6 grid gap-6 lg:grid-cols-3">
-      <div className="lg:col-span-2 space-y-6">
-        <Card>
-          <CardHeader><CardTitle>Patient Information</CardTitle></CardHeader>
-          <CardContent className="grid gap-4 md:grid-cols-2">
-            <div className="space-y-2"><Label>Patient Name *</Label><Input value={patient.patient_name} onChange={(e) => setPatient({ ...patient, patient_name: e.target.value })} /></div>
-            <div className="space-y-2"><Label>Phone *</Label><Input value={patient.phone} onChange={(e) => setPatient({ ...patient, phone: e.target.value.replace(/[^0-9+\-\s]/g, "") })} /></div>
-            <div className="space-y-2"><Label>Age</Label><Input type="number" min={0} value={patient.age} onChange={(e) => setPatient({ ...patient, age: e.target.value })} /></div>
-            <div className="space-y-2">
-              <Label>Gender</Label>
-              <Select value={patient.gender} onValueChange={(v) => setPatient({ ...patient, gender: v })}>
-                <SelectTrigger><SelectValue placeholder="Select" /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Male">Male</SelectItem><SelectItem value="Female">Female</SelectItem><SelectItem value="Other">Other</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2 md:col-span-2"><Label>Address</Label><Textarea rows={2} value={patient.address} onChange={(e) => setPatient({ ...patient, address: e.target.value })} /></div>
-            <div className="space-y-2 md:col-span-2">
-              <Label>Referring Doctor *</Label>
-              <div className="relative">
-                <Input
-                  value={doctorName}
-                  onChange={(e) => { setDoctorName(e.target.value); setDoctorOpen(true); }}
-                  onFocus={() => setDoctorOpen(true)}
-                  onBlur={() => setTimeout(() => setDoctorOpen(false), 150)}
-                  placeholder="Enter Referring Doctor Name (e.g. Dr. Rahman)"
-                  autoComplete="off"
-                />
-                {doctorOpen && doctorName.trim() && (() => {
-                  const q = doctorName.trim().toLowerCase();
-                  const matches = doctors
-                    .filter((d) => d.doctor_name.toLowerCase().includes(q) && d.doctor_name.toLowerCase() !== q)
-                    .slice(0, 6);
-                  if (matches.length === 0) return null;
-                  return (
-                    <div className="absolute z-50 mt-1 w-full rounded-md border bg-popover shadow-md">
-                      {matches.map((d) => (
-                        <button
-                          type="button"
-                          key={d.id}
-                          className="w-full text-left px-3 py-2 text-sm hover:bg-accent"
-                          onMouseDown={(e) => { e.preventDefault(); setDoctorName(d.doctor_name); setDoctorOpen(false); }}
-                        >
-                          {d.doctor_name}
-                        </button>
-                      ))}
-                    </div>
-                  );
-                })()}
+    <div className="p-4 md:p-6 animate-fade-in">
+      {/* Header */}
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground">New Receipt</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">Fill in patient information and tests to generate a receipt.</p>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* LEFT — Form */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Patient Information */}
+          <section className="bg-card rounded-2xl border border-border shadow-[var(--shadow-card)] overflow-hidden">
+            <div className="flex items-center gap-3 p-5 border-b border-border bg-secondary/30">
+              <div className="h-9 w-9 rounded-xl bg-blue-50 flex items-center justify-center">
+                <User className="h-4.5 w-4.5 text-blue-600" style={{ width: "18px", height: "18px" }} />
+              </div>
+              <div>
+                <div className="font-semibold text-foreground text-sm">Patient Information</div>
+                <div className="text-xs text-muted-foreground">Personal details and contact</div>
               </div>
             </div>
-          </CardContent>
-        </Card>
+            <div className="p-5 grid gap-4 md:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Patient Name *</Label>
+                <div className="relative">
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    value={patient.patient_name}
+                    onChange={(e) => setPatient({ ...patient, patient_name: e.target.value })}
+                    placeholder="Full name"
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Phone *</Label>
+                <div className="relative">
+                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    value={patient.phone}
+                    onChange={(e) => setPatient({ ...patient, phone: e.target.value.replace(/[^0-9+\-\s]/g, "") })}
+                    placeholder="+880 1700 000000"
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Age</Label>
+                <div className="relative">
+                  <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="number"
+                    min={0}
+                    value={patient.age}
+                    onChange={(e) => setPatient({ ...patient, age: e.target.value })}
+                    placeholder="e.g. 35"
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Gender</Label>
+                <Select value={patient.gender} onValueChange={(v) => setPatient({ ...patient, gender: v })}>
+                  <SelectTrigger className="rounded-xl border-input h-10">
+                    <SelectValue placeholder="Select gender" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Male">Male</SelectItem>
+                    <SelectItem value="Female">Female</SelectItem>
+                    <SelectItem value="Other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5 md:col-span-2">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Address</Label>
+                <div className="relative">
+                  <MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                  <Textarea
+                    rows={2}
+                    value={patient.address}
+                    onChange={(e) => setPatient({ ...patient, address: e.target.value })}
+                    placeholder="Street, City"
+                    className="pl-10 rounded-xl border-input resize-none"
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5 md:col-span-2">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Referring Doctor *</Label>
+                <div className="relative">
+                  <Stethoscope className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
+                  <Input
+                    value={doctorName}
+                    onChange={(e) => { setDoctorName(e.target.value); setDoctorOpen(true); }}
+                    onFocus={() => setDoctorOpen(true)}
+                    onBlur={() => setTimeout(() => setDoctorOpen(false), 150)}
+                    placeholder="Dr. Rahman (type to search or add new)"
+                    autoComplete="off"
+                    className="pl-10"
+                  />
+                  {doctorOpen && doctorName.trim() && (() => {
+                    const q = doctorName.trim().toLowerCase();
+                    const matches = doctors
+                      .filter((d) => d.doctor_name.toLowerCase().includes(q) && d.doctor_name.toLowerCase() !== q)
+                      .slice(0, 6);
+                    if (matches.length === 0) return null;
+                    return (
+                      <div className="absolute z-50 mt-1 w-full rounded-xl border border-border bg-card shadow-lg overflow-hidden">
+                        {matches.map((d) => (
+                          <button
+                            type="button"
+                            key={d.id}
+                            className="w-full text-left px-4 py-2.5 text-sm hover:bg-secondary flex items-center gap-2 transition-colors"
+                            onMouseDown={(e) => { e.preventDefault(); setDoctorName(d.doctor_name); setDoctorOpen(false); }}
+                          >
+                            <Check className="h-3.5 w-3.5 text-emerald-500" />
+                            {d.doctor_name}
+                          </button>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                </div>
+              </div>
+            </div>
+          </section>
 
-        <Card>
-          <CardHeader className="flex-row items-center justify-between">
-            <CardTitle>Tests</CardTitle>
-            <Popover open={testOpen} onOpenChange={setTestOpen}>
-              <PopoverTrigger asChild><Button size="sm"><Plus className="h-4 w-4 mr-1" /> Add Test</Button></PopoverTrigger>
-              <PopoverContent className="p-0 w-[320px]" align="end">
-                <Command>
-                  <CommandInput placeholder="Search test…" />
-                  <CommandList>
-                    <CommandEmpty>No tests</CommandEmpty>
-                    <CommandGroup>
-                      {tests.map((t) => (
-                        <CommandItem key={t.id} onSelect={() => addTest(t)}>
-                          <Check className="mr-2 h-4 w-4 opacity-0" />
-                          <span className="flex-1">{t.test_name}</span>
-                          <span className="text-xs text-muted-foreground">{money(t.price)}</span>
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-            </Popover>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader><TableRow>
-                <TableHead className="w-10">#</TableHead><TableHead>Test</TableHead>
-                <TableHead className="text-right">Price</TableHead><TableHead className="w-14"></TableHead>
-              </TableRow></TableHeader>
-              <TableBody>
-                {selected.length === 0 && <TableRow><TableCell colSpan={4} className="text-center text-sm text-muted-foreground py-8">No tests added</TableCell></TableRow>}
+          {/* Tests Section */}
+          <section className="bg-card rounded-2xl border border-border shadow-[var(--shadow-card)] overflow-hidden">
+            <div className="flex items-center justify-between p-5 border-b border-border bg-secondary/30">
+              <div className="flex items-center gap-3">
+                <div className="h-9 w-9 rounded-xl bg-emerald-50 flex items-center justify-center">
+                  <FlaskConical className="h-4.5 w-4.5 text-emerald-600" style={{ width: "18px", height: "18px" }} />
+                </div>
+                <div>
+                  <div className="font-semibold text-foreground text-sm">Tests & Services</div>
+                  <div className="text-xs text-muted-foreground">{selected.length} test{selected.length !== 1 ? "s" : ""} selected</div>
+                </div>
+              </div>
+              <Popover open={testOpen} onOpenChange={setTestOpen}>
+                <PopoverTrigger asChild>
+                  <Button size="sm">
+                    <Plus className="h-4 w-4" />
+                    Add Test
+                    <ChevronDown className="h-3 w-3 opacity-60" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="p-0 w-[340px] rounded-xl border-border shadow-lg" align="end">
+                  <Command>
+                    <CommandInput placeholder="Search tests…" className="border-0 focus:ring-0" />
+                    <CommandList>
+                      <CommandEmpty className="text-sm text-muted-foreground py-6 text-center">No tests found</CommandEmpty>
+                      <CommandGroup>
+                        {tests.map((t) => (
+                          <CommandItem
+                            key={t.id}
+                            onSelect={() => addTest(t)}
+                            className="flex items-center gap-3 px-4 py-3 cursor-pointer"
+                          >
+                            <div className="h-7 w-7 rounded-lg bg-emerald-50 flex items-center justify-center flex-shrink-0">
+                              <FlaskConical className="h-3.5 w-3.5 text-emerald-500" />
+                            </div>
+                            <span className="flex-1 font-medium text-sm">{t.test_name}</span>
+                            <span className="text-xs font-semibold text-primary tabular-nums">{money(t.price)}</span>
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
+            </div>
+
+            {selected.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-12 gap-2 text-center">
+                <div className="h-14 w-14 rounded-2xl bg-secondary flex items-center justify-center mb-2">
+                  <FlaskConical className="h-7 w-7 text-muted-foreground/30" />
+                </div>
+                <div className="text-sm font-semibold text-foreground">No tests added</div>
+                <div className="text-xs text-muted-foreground">Click "Add Test" to select tests for this receipt.</div>
+              </div>
+            ) : (
+              <div className="divide-y divide-border/50">
+                {/* Header Row */}
+                <div className="grid grid-cols-[2rem_1fr_8rem_2.5rem] gap-3 px-5 py-2.5 bg-secondary/30 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  <div>#</div>
+                  <div>Test Name</div>
+                  <div className="text-right">Price</div>
+                  <div />
+                </div>
                 {selected.map((t, i) => (
-                  <TableRow key={t.key}>
-                    <TableCell>{i + 1}</TableCell>
-                    <TableCell>
-                      {t.test_name}
-                      {!t.allow_discount && <span className="ml-2 text-[10px] uppercase tracking-wide rounded bg-muted px-1.5 py-0.5">No discount</span>}
-                    </TableCell>
-                    <TableCell className="text-right tabular-nums">{money(t.price)}</TableCell>
-                    <TableCell><Button size="icon" variant="ghost" onClick={() => removeTest(t.key)}><X className="h-4 w-4" /></Button></TableCell>
-                  </TableRow>
+                  <div key={t.key} className="grid grid-cols-[2rem_1fr_8rem_2.5rem] gap-3 items-center px-5 py-3 hover:bg-secondary/20 transition-colors group">
+                    <div className="text-sm text-muted-foreground font-medium">{i + 1}</div>
+                    <div>
+                      <div className="text-sm font-medium text-foreground">{t.test_name}</div>
+                      {!t.allow_discount && (
+                        <span className="text-[10px] uppercase tracking-wide bg-amber-50 text-amber-600 border border-amber-200 rounded-full px-2 py-0.5 font-semibold">
+                          No discount
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-right text-sm font-semibold tabular-nums text-foreground">{money(t.price)}</div>
+                    <button
+                      onClick={() => removeTest(t.key)}
+                      className="h-7 w-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-destructive hover:bg-red-50 transition-all duration-150 opacity-0 group-hover:opacity-100"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-      </div>
+                {/* Total row */}
+                <div className="flex items-center justify-between px-5 py-3 bg-secondary/20">
+                  <span className="text-xs font-semibold uppercase text-muted-foreground tracking-wide">{selected.length} test{selected.length !== 1 ? "s" : ""}</span>
+                  <span className="font-bold text-foreground tabular-nums">{money(subtotal)}</span>
+                </div>
+              </div>
+            )}
+          </section>
+        </div>
 
-      <div className="space-y-6">
-        <Card>
-          <CardHeader><CardTitle>Summary</CardTitle></CardHeader>
-          <CardContent className="space-y-3">
-            <Row label="Subtotal" value={money(subtotal)} />
-            <div className="grid grid-cols-2 gap-2 items-center">
-              <Label className="text-sm">Discount %</Label>
-              <Input type="number" min={0} max={100} value={discountPct} onChange={(e) => setDiscountPct(e.target.value)} className="text-right" />
+        {/* RIGHT — Summary & Save */}
+        <div className="space-y-5">
+          {/* Payment Summary */}
+          <section className="bg-card rounded-2xl border border-border shadow-[var(--shadow-card)] overflow-hidden sticky top-20">
+            <div className="flex items-center gap-3 p-5 border-b border-border bg-secondary/30">
+              <div className="h-9 w-9 rounded-xl bg-violet-50 flex items-center justify-center">
+                <ReceiptText className="h-4.5 w-4.5 text-violet-600" style={{ width: "18px", height: "18px" }} />
+              </div>
+              <div>
+                <div className="font-semibold text-foreground text-sm">Payment Summary</div>
+                <div className="text-xs text-muted-foreground">Live calculation</div>
+              </div>
             </div>
-            <Row label="Discount Amount" value={"- " + money(discountAmount)} muted />
-            <div className="border-t pt-3"><Row label="Grand Total" value={money(grandTotal)} bold /></div>
-            <div className="grid grid-cols-2 gap-2 items-center">
-              <Label className="text-sm">Paid Amount</Label>
-              <Input type="number" min={0} max={grandTotal} value={paidAmount} onChange={(e) => setPaidAmount(e.target.value)} className="text-right" />
-            </div>
-            <Row label="Due" value={money(due)} bold />
-            <div className="flex items-center justify-between pt-2">
-              <span className="text-sm">Status</span>
-              <span className={
-                "px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide " +
-                (status === "paid" ? "bg-success/15 text-success" : status === "partial" ? "bg-warning/20 text-warning-foreground" : "bg-destructive/15 text-destructive")
-              }>{status === "partial" ? "Partially Paid" : status}</span>
-            </div>
-          </CardContent>
-        </Card>
+            <div className="p-5 space-y-4">
+              {/* Subtotal */}
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">Subtotal</span>
+                <span className="font-semibold tabular-nums">{money(subtotal)}</span>
+              </div>
 
-        <div className="grid grid-cols-3 gap-2">
-          <Button className="col-span-2" disabled={saving} onClick={save}>{saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}Save Receipt</Button>
-          <Button variant="outline" onClick={clearAll}>Clear</Button>
+              {/* Discount Input */}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Discount %</Label>
+                <div className="relative">
+                  <Percent className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={discountPct}
+                    onChange={(e) => setDiscountPct(e.target.value)}
+                    className="pl-10 text-right"
+                  />
+                </div>
+              </div>
+
+              {discountAmount > 0 && (
+                <div className="flex items-center justify-between text-sm text-emerald-600">
+                  <span>Discount</span>
+                  <span className="font-semibold tabular-nums">- {money(discountAmount)}</span>
+                </div>
+              )}
+
+              {/* Grand Total */}
+              <div className="flex items-center justify-between border-t border-border pt-3">
+                <span className="font-bold text-foreground">Grand Total</span>
+                <span className="text-lg font-bold tabular-nums text-foreground">{money(grandTotal)}</span>
+              </div>
+
+              {/* Paid Amount Input */}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">Amount Paid</Label>
+                <div className="relative">
+                  <Wallet className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="number"
+                    min={0}
+                    max={grandTotal}
+                    value={paidAmount}
+                    onChange={(e) => setPaidAmount(e.target.value)}
+                    className="pl-10 text-right"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">Due Amount</span>
+                <span className={`font-bold tabular-nums ${due > 0 ? "text-red-500" : "text-emerald-600"}`}>{money(due)}</span>
+              </div>
+
+              {/* Status Badge */}
+              <div className="flex items-center justify-between pt-1">
+                <span className="text-xs text-muted-foreground font-medium">Payment Status</span>
+                <span className={`px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wide border ${statusColor}`}>
+                  {status === "partial" ? "Partially Paid" : status}
+                </span>
+              </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="p-5 pt-0 space-y-2.5">
+              <Button
+                className="w-full h-11 text-sm"
+                disabled={saving}
+                onClick={save}
+              >
+                {saving ? (
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                ) : (
+                  <ArrowRight className="h-4 w-4 mr-2" />
+                )}
+                Save Receipt
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={clearAll}
+              >
+                Clear All
+              </Button>
+            </div>
+          </section>
         </div>
       </div>
-    </div>
-  );
-}
-
-function Row({ label, value, bold, muted }: { label: string; value: string; bold?: boolean; muted?: boolean }) {
-  return (
-    <div className={"flex justify-between " + (bold ? "text-base font-semibold" : "text-sm") + (muted ? " text-muted-foreground" : "")}>
-      <span>{label}</span><span className="tabular-nums">{value}</span>
     </div>
   );
 }

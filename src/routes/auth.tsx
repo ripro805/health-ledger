@@ -1,13 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { toast } from "sonner";
-import { Loader2, Stethoscope } from "lucide-react";
+import { Loader2, Activity, Shield, Zap, Heart, Lock, Mail, User, Eye, EyeOff } from "lucide-react";
 import { CENTER } from "@/lib/format";
 
 export const Route = createFileRoute("/auth")({
@@ -25,13 +22,17 @@ function AuthPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [noUsersYet, setNoUsersYet] = useState<boolean | null>(null);
+  const [activeTab, setActiveTab] = useState<"signin" | "signup">("signin");
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) navigate({ to: "/", replace: true });
     });
     supabase.from("user_roles").select("id", { count: "exact", head: true }).then(({ count }) => {
-      setNoUsersYet((count ?? 0) === 0);
+      const isFirst = (count ?? 0) === 0;
+      setNoUsersYet(isFirst);
+      if (isFirst) setActiveTab("signup");
     });
   }, [navigate]);
 
@@ -39,89 +40,244 @@ function AuthPage() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({
-      email: String(f.get("email") || ""),
-      password: String(f.get("password") || ""),
-    });
-    setLoading(false);
-    if (error) return toast.error(error.message);
-    toast.success("Welcome back");
-    navigate({ to: "/", replace: true });
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: String(f.get("email") || ""),
+        password: String(f.get("password") || ""),
+      });
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      toast.success("Welcome back");
+      navigate({ to: "/", replace: true });
+    } catch (err: any) {
+      toast.error(err.message || "An error occurred during sign in");
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleSignUp(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setLoading(true);
-    const { error } = await supabase.auth.signUp({
-      email: String(f.get("email") || ""),
-      password: String(f.get("password") || ""),
-      options: {
-        emailRedirectTo: window.location.origin,
-        data: { name: String(f.get("name") || "") },
-      },
-    });
-    setLoading(false);
-    if (error) return toast.error(error.message);
-    toast.success("Admin account created. Signing you in…");
-    navigate({ to: "/", replace: true });
+    try {
+      const { error } = await supabase.auth.signUp({
+        email: String(f.get("email") || ""),
+        password: String(f.get("password") || ""),
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: { name: String(f.get("name") || "") },
+        },
+      });
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      toast.success("Admin account created. Signing you in…");
+      navigate({ to: "/", replace: true });
+    } catch (err: any) {
+      toast.error(err.message || "An error occurred during sign up");
+    } finally {
+      setLoading(false);
+    }
   }
+
+  const features = [
+    { icon: Zap, text: "Instant receipt generation" },
+    { icon: Heart, text: "Patient history tracking" },
+    { icon: Shield, text: "Secure role-based access" },
+  ];
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-background">
-      <div className="hidden lg:flex flex-col justify-between p-12 text-primary-foreground" style={{ background: "var(--gradient-primary)" }}>
-        <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-xl bg-white/15 grid place-items-center backdrop-blur">
-            <Stethoscope className="h-6 w-6" />
+      {/* Left Panel — Branding */}
+      <div
+        className="hidden lg:flex flex-col justify-between p-12 relative overflow-hidden text-white"
+        style={{ background: "linear-gradient(150deg, #1E3A8A 0%, #1D4ED8 40%, #2563EB 70%, #3B82F6 100%)" }}
+      >
+        {/* Background Decoration */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-white/5 blur-3xl" />
+          <div className="absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-blue-400/10 blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-white/[0.03] border border-white/10" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[400px] w-[400px] rounded-full bg-white/[0.03] border border-white/10" />
+        </div>
+
+        {/* Logo */}
+        <div className="relative flex items-center gap-3 animate-fade-in">
+          <div className="h-11 w-11 rounded-2xl bg-white/15 grid place-items-center backdrop-blur-sm border border-white/20">
+            <Activity className="h-6 w-6 text-white" />
           </div>
-          <div className="text-xl font-bold">MediBill</div>
+          <div>
+            <div className="text-xl font-bold tracking-tight">MediBill</div>
+            <div className="text-blue-200 text-xs font-medium">Diagnostic Center Suite</div>
+          </div>
         </div>
-        <div>
-          <h1 className="text-4xl font-bold leading-tight">Modern billing for modern diagnostic centers.</h1>
-          <p className="mt-4 text-white/85 max-w-md">Fast receipt creation, live totals, partial payments, patient history, and admin analytics — all in one place.</p>
+
+        {/* Hero Text */}
+        <div className="relative animate-fade-in-up delay-150">
+          <h1 className="text-4xl font-bold leading-tight mb-4">
+            Modern billing for modern diagnostic centers.
+          </h1>
+          <p className="text-blue-100/85 text-base leading-relaxed max-w-md mb-8">
+            Fast receipt creation, live totals, partial payments, patient history, and admin analytics — all in one elegant platform.
+          </p>
+          {/* Feature Pills */}
+          <div className="flex flex-wrap gap-3">
+            {features.map(({ icon: Icon, text }) => (
+              <div key={text} className="flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-2 text-sm font-medium">
+                <Icon className="h-3.5 w-3.5 text-blue-200" />
+                <span>{text}</span>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="text-sm text-white/70">
-          <div className="font-semibold text-white">{CENTER.name}</div>
-          <div>{CENTER.address}</div>
+
+        {/* Center Info Footer */}
+        <div className="relative animate-fade-in delay-300">
+          <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
+            <div className="text-xs font-semibold text-blue-200 uppercase tracking-wide mb-1">Powered by</div>
+            <div className="font-bold text-white">{CENTER.name}</div>
+            <div className="text-sm text-blue-100/70 mt-0.5">{CENTER.address}</div>
+          </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-center p-6">
-        <Card className="w-full max-w-md shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-2xl">Sign in</CardTitle>
-            <CardDescription>
-              {noUsersYet
-                ? "No admin exists yet — create the first account. It will become Super Admin."
-                : "Enter your credentials to continue"}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Tabs defaultValue={noUsersYet ? "signup" : "signin"}>
-              <TabsList className="grid grid-cols-2 w-full">
-                <TabsTrigger value="signin">Sign in</TabsTrigger>
-                <TabsTrigger value="signup" disabled={noUsersYet === false}>
-                  First-time setup
-                </TabsTrigger>
-              </TabsList>
-              <TabsContent value="signin">
-                <form onSubmit={handleSignIn} className="space-y-4 pt-4">
-                  <div className="space-y-2"><Label>Email</Label><Input name="email" type="email" required autoComplete="email" /></div>
-                  <div className="space-y-2"><Label>Password</Label><Input name="password" type="password" required autoComplete="current-password" /></div>
-                  <Button className="w-full" disabled={loading}>{loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Sign in</Button>
-                </form>
-              </TabsContent>
-              <TabsContent value="signup">
-                <form onSubmit={handleSignUp} className="space-y-4 pt-4">
-                  <div className="space-y-2"><Label>Full name</Label><Input name="name" required /></div>
-                  <div className="space-y-2"><Label>Email</Label><Input name="email" type="email" required /></div>
-                  <div className="space-y-2"><Label>Password</Label><Input name="password" type="password" required minLength={6} /></div>
-                  <Button className="w-full" disabled={loading}>{loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Create admin & continue</Button>
-                </form>
-              </TabsContent>
-            </Tabs>
-          </CardContent>
-        </Card>
+      {/* Right Panel — Auth Form */}
+      <div className="flex items-center justify-center p-6 bg-background animate-fade-in">
+        <div className="w-full max-w-md">
+          {/* Mobile Logo */}
+          <div className="lg:hidden flex items-center gap-3 mb-8 justify-center">
+            <div className="h-10 w-10 rounded-xl grid place-items-center text-white" style={{ background: "var(--gradient-primary)" }}>
+              <Activity className="h-5 w-5" />
+            </div>
+            <div className="text-lg font-bold">MediBill</div>
+          </div>
+
+          {/* Card */}
+          <div className="bg-card rounded-3xl border border-border shadow-[var(--shadow-elegant)] p-8">
+            {/* Header */}
+            <div className="mb-8">
+              <h2 className="text-2xl font-bold text-foreground tracking-tight">
+                {noUsersYet ? "Create Admin Account" : "Welcome back"}
+              </h2>
+              <p className="text-muted-foreground text-sm mt-1">
+                {noUsersYet
+                  ? "Set up your first admin account to get started."
+                  : "Sign in to your MediBill account to continue."}
+              </p>
+            </div>
+
+            {/* Tab Switcher — only show if there are users */}
+            {!noUsersYet && (
+              <div className="flex rounded-xl bg-secondary p-1 mb-6">
+                {(["signin", "signup"] as const).map((tab) => (
+                  <button
+                    key={tab}
+                    onClick={() => setActiveTab(tab)}
+                    disabled={tab === "signup" && noUsersYet === false}
+                    className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all duration-150 ${
+                      activeTab === tab
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    } disabled:opacity-40 disabled:cursor-not-allowed`}
+                  >
+                    {tab === "signin" ? "Sign in" : "First-time setup"}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {/* Sign In Form */}
+            {(activeTab === "signin" && !noUsersYet) && (
+              <form onSubmit={handleSignIn} className="space-y-5 animate-fade-in">
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-foreground">Email address</label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input name="email" type="email" required autoComplete="email" placeholder="you@example.com" className="pl-10" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-foreground">Password</label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      required
+                      autoComplete="current-password"
+                      placeholder="••••••••"
+                      className="pl-10 pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+                <Button className="w-full h-11 text-base" disabled={loading}>
+                  {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  Sign in to MediBill
+                </Button>
+              </form>
+            )}
+
+            {/* Sign Up Form */}
+            {(activeTab === "signup" || noUsersYet) && (
+              <form onSubmit={handleSignUp} className="space-y-5 animate-fade-in">
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-foreground">Full name</label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input name="name" required placeholder="Dr. John Smith" className="pl-10" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-foreground">Email address</label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input name="email" type="email" required placeholder="admin@example.com" className="pl-10" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-foreground">Password</label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      required
+                      minLength={6}
+                      placeholder="Min. 6 characters"
+                      className="pl-10 pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    </button>
+                  </div>
+                </div>
+                <Button className="w-full h-11 text-base" disabled={loading}>
+                  {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Shield className="mr-2 h-4 w-4" />}
+                  Create Admin Account
+                </Button>
+              </form>
+            )}
+          </div>
+
+          <p className="text-center text-xs text-muted-foreground mt-6">
+            Secured by Supabase · MediBill v1.0
+          </p>
+        </div>
       </div>
     </div>
   );
