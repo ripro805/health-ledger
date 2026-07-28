@@ -54,11 +54,8 @@ function NewReceipt() {
     },
   });
 
-  const doctorMatches = useMemo(() => {
-    const q = doctorName.trim().toLowerCase();
-    if (!q) return doctors.slice(0, 8);
-    return doctors.filter((d) => d.doctor_name.toLowerCase().includes(q)).slice(0, 8);
-  }, [doctorName, doctors]);
+
+
 
   const subtotal = selected.reduce((s, t) => s + Number(t.price || 0), 0);
   const discountableSubtotal = selected.filter((t) => t.allow_discount).reduce((s, t) => s + Number(t.price || 0), 0);
