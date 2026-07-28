@@ -87,20 +87,14 @@ function NewReceipt() {
   async function save() {
     if (!patient.patient_name.trim()) return toast.error("Patient name is required");
     if (!patient.phone.trim()) return toast.error("Phone is required");
-    if (!doctorName.trim()) return toast.error("Doctor name is required");
+    if (!doctorName.trim()) return toast.error("Please select a doctor");
     if (selected.length === 0) return toast.error("Select at least one test");
 
     setSaving(true);
     try {
-      // Doctor upsert (case-insensitive via generated key)
-      const nameKey = doctorName.trim().toLowerCase();
-      const existing = doctors.find((d) => d.doctor_name.trim().toLowerCase() === nameKey);
-      let doctorId = existing?.id ?? null;
-      if (!doctorId) {
-        const { data: doc, error } = await supabase.from("doctors").insert({ doctor_name: doctorName.trim() }).select("id").single();
-        if (error) throw error;
-        doctorId = doc.id;
-      }
+      const existing = doctors.find((d) => d.doctor_name.trim().toLowerCase() === doctorName.trim().toLowerCase());
+      if (!existing) throw new Error("Selected doctor not found. Please pick from the list.");
+      const doctorId = existing.id;
 
       const { data: pt, error: pErr } = await supabase.from("patients").insert({
         patient_name: patient.patient_name.trim(),
