@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "@/lib/session";
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { Loader2, Sun, Moon, Calendar } from "lucide-react";
+import { Sun, Moon, Calendar } from "lucide-react";
 import { CENTER } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -74,6 +74,11 @@ function AuthedLayout() {
           {/* Premium Navbar */}
           <header className="no-print sticky top-0 z-20 glass border-b border-border/60">
             <div className="flex items-center gap-3 px-4 h-14">
+              <img
+                src={kdcLogo.url}
+                alt="Kanti Diagnostic Centre logo"
+                className="h-8 w-8 object-contain rounded-lg bg-white p-0.5 shadow-sm"
+              />
               <SidebarTrigger className="text-muted-foreground hover:text-foreground transition-colors" />
 
               {/* Center Info */}
