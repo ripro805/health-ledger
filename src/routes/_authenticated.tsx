@@ -1,9 +1,10 @@
+import kdcLogo from "@/assets/kdc-logo.png.asset.json";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useSession } from "@/lib/session";
 import { SidebarProvider, SidebarTrigger, SidebarInset } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/app-sidebar";
-import { Loader2, Sun, Moon, Calendar } from "lucide-react";
+import { Sun, Moon, Calendar } from "lucide-react";
 import { CENTER } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -41,16 +42,27 @@ function AuthedLayout() {
   if (data === undefined || !data.user) {
     return (
       <div className="min-h-screen grid place-items-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <div
-            className="h-12 w-12 rounded-2xl grid place-items-center text-white shadow-lg"
-            style={{ background: "var(--gradient-primary)" }}
-          >
-            <Loader2 className="h-6 w-6 animate-spin" />
+        <div className="flex flex-col items-center gap-5">
+          <div className="relative h-28 w-28 grid place-items-center">
+            <span className="absolute inset-0 rounded-full border-2 border-primary/15" />
+            <span className="absolute inset-0 rounded-full border-2 border-transparent border-t-primary animate-spin [animation-duration:1.4s]" />
+            <span className="absolute inset-2 rounded-full border border-transparent border-b-primary/50 animate-spin [animation-duration:2.2s] [animation-direction:reverse]" />
+            <span className="absolute inset-0 rounded-full bg-primary/10 blur-xl animate-pulse" />
+            <img
+              src={kdcLogo.url}
+              alt="Kanti Diagnostic Centre logo"
+              className="relative h-16 w-16 object-contain animate-[pulse_2s_ease-in-out_infinite]"
+            />
           </div>
-          <p className="text-sm text-muted-foreground font-medium">Loading MediBill…</p>
+          <div className="text-center">
+            <p className="text-sm font-semibold text-foreground tracking-tight">
+              Kanti Diagnostic Centre
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">Loading your workspace…</p>
+          </div>
         </div>
       </div>
+
     );
   }
 
@@ -62,6 +74,11 @@ function AuthedLayout() {
           {/* Premium Navbar */}
           <header className="no-print sticky top-0 z-20 glass border-b border-border/60">
             <div className="flex items-center gap-3 px-4 h-14">
+              <img
+                src={kdcLogo.url}
+                alt="Kanti Diagnostic Centre logo"
+                className="h-8 w-8 object-contain rounded-lg bg-white p-0.5 shadow-sm"
+              />
               <SidebarTrigger className="text-muted-foreground hover:text-foreground transition-colors" />
 
               {/* Center Info */}

@@ -45,7 +45,7 @@ import { useQuery } from "@tanstack/react-query";
 
 export const Route = createFileRoute("/_authenticated/new-receipt")({
   component: NewReceipt,
-  head: () => ({ meta: [{ title: "New Receipt — MediBill" }] }),
+  head: () => ({ meta: [{ title: "New Receipt — Kanti Diagnostic Centre" }] }),
 });
 
 interface Test {

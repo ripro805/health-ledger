@@ -1,3 +1,4 @@
+import kdcLogo from "@/assets/kdc-logo.png.asset.json";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +13,6 @@ import {
   DollarSign,
   History as HistoryIcon,
   Loader2,
-  Activity,
   Download,
 } from "lucide-react";
 import { ReceivePaymentDialog } from "./receipts.index";
@@ -21,7 +21,7 @@ import { z } from "zod";
 export const Route = createFileRoute("/_authenticated/receipts/$id")({
   component: ReceiptView,
   validateSearch: z.object({ print: z.coerce.number().optional() }),
-  head: () => ({ meta: [{ title: "Receipt — MediBill" }] }),
+  head: () => ({ meta: [{ title: "Receipt — Kanti Diagnostic Centre" }] }),
 });
 
 interface ReceiptDetail {
@@ -227,8 +227,8 @@ function ReceiptView() {
           >
             <div className="flex items-start justify-between gap-6">
               <div className="flex items-start gap-4">
-                <div className="h-14 w-14 rounded-2xl bg-white/15 grid place-items-center border border-white/20 backdrop-blur-sm flex-shrink-0">
-                  <Activity className="h-7 w-7 text-white" />
+                <div className="h-16 w-16 rounded-2xl bg-white grid place-items-center border border-white/20 flex-shrink-0 overflow-hidden">
+                  <img src={kdcLogo.url} alt="Kanti Diagnostic Centre logo" className="h-14 w-14 object-contain" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold leading-tight tracking-tight">

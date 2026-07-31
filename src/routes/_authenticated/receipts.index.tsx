@@ -20,7 +20,7 @@ import { useSession } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/receipts/")({
   component: ReceiptsList,
-  head: () => ({ meta: [{ title: "Receipts — MediBill" }] }),
+  head: () => ({ meta: [{ title: "Receipts — Kanti Diagnostic Centre" }] }),
 });
 
 function ReceiptsList() {
