@@ -72,15 +72,14 @@ export function AppSidebar() {
       {/* Logo Header */}
       <SidebarHeader className="border-b border-border/60 py-4">
         <div className="flex items-center gap-3 px-3">
-          <div
-            className="h-9 w-9 rounded-xl grid place-items-center text-white flex-shrink-0 shadow-sm"
-            style={{ background: "var(--gradient-primary)" }}
-          >
-            <Activity className="h-4.5 w-4.5" style={{ width: "18px", height: "18px" }} />
+          <div className="h-9 w-9 rounded-xl grid place-items-center flex-shrink-0 bg-white shadow-sm overflow-hidden">
+            <img src={kdcLogo.url} alt="Kanti Diagnostic Centre logo" className="h-8 w-8 object-contain" />
           </div>
           <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-            <div className="text-sm font-bold tracking-tight text-foreground">Kanti Diagnostic Centre</div>
-            <div className="text-[11px] text-muted-foreground font-medium">Diagnostic Center</div>
+            <div className="text-sm font-bold tracking-tight text-foreground leading-tight">
+              Kanti Diagnostic Centre
+            </div>
+            <div className="text-[11px] text-muted-foreground font-medium">Since 1996</div>
           </div>
         </div>
       </SidebarHeader>
