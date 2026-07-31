@@ -1,3 +1,4 @@
+import kdcLogo from "@/assets/kdc-logo.png.asset.json";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useSession } from "@/lib/session";

@@ -1,3 +1,4 @@
+import kdcLogo from "@/assets/kdc-logo.png.asset.json";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard,

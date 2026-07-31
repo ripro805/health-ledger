@@ -1,3 +1,4 @@
+import kdcLogo from "@/assets/kdc-logo.png.asset.json";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
