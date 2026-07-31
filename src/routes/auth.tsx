@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Loader2, Activity, Shield, Zap, Heart, Lock, Mail, User, Eye, EyeOff } from "lucide-react";
+import { Loader2, Shield, Zap, Heart, Lock, Mail, User, Eye, EyeOff } from "lucide-react";
 import { CENTER } from "@/lib/format";
 
 export const Route = createFileRoute("/auth")({
@@ -108,8 +108,8 @@ function AuthPage() {
 
         {/* Logo */}
         <div className="relative flex items-center gap-3 animate-fade-in">
-          <div className="h-11 w-11 rounded-2xl bg-white/15 grid place-items-center backdrop-blur-sm border border-white/20">
-            <Activity className="h-6 w-6 text-white" />
+          <div className="h-12 w-12 rounded-2xl bg-white grid place-items-center backdrop-blur-sm border border-white/20 overflow-hidden">
+            <img src={kdcLogo.url} alt="Kanti Diagnostic Centre logo" className="h-9 w-9 object-contain" />
           </div>
           <div>
             <div className="text-xl font-bold tracking-tight">Kanti Diagnostic Centre</div>
@@ -161,7 +161,7 @@ function AuthPage() {
               className="h-10 w-10 rounded-xl grid place-items-center text-white"
               style={{ background: "var(--gradient-primary)" }}
             >
-              <Activity className="h-5 w-5" />
+              <img src={kdcLogo.url} alt="Kanti Diagnostic Centre logo" className="h-8 w-8 object-contain" />
             </div>
             <div className="text-lg font-bold">Kanti Diagnostic Centre</div>
           </div>
