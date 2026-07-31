@@ -157,10 +157,8 @@ function AuthPage() {
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center gap-3 mb-8 justify-center">
-            <div
-              className="h-10 w-10 rounded-xl grid place-items-center text-white"
-              style={{ background: "var(--gradient-primary)" }}
-            >
+            <div className="h-10 w-10 rounded-xl grid place-items-center bg-white overflow-hidden">
+
               <img src={kdcLogo.url} alt="Kanti Diagnostic Centre logo" className="h-8 w-8 object-contain" />
             </div>
             <div className="text-lg font-bold">Kanti Diagnostic Centre</div>
