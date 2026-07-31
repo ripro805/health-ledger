@@ -26,7 +26,7 @@ export const dateTime = (d: string | Date) => {
 };
 
 export const CENTER = {
-  name: "MediCare Diagnostic Center",
+  name: "Kanti Diagnostic Centre",
   address: "123 Health Street, Medical District, Dhaka 1207",
   phone: "+880 1700 000000",
   email: "info@medicare-diagnostics.com",

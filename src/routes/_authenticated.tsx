@@ -48,7 +48,7 @@ function AuthedLayout() {
           >
             <Loader2 className="h-6 w-6 animate-spin" />
           </div>
-          <p className="text-sm text-muted-foreground font-medium">Loading MediBill…</p>
+          <p className="text-sm text-muted-foreground font-medium">Loading Kanti Diagnostic Centre…</p>
         </div>
       </div>
     );

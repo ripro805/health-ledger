@@ -40,7 +40,7 @@ import { useSession } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/tests")({
   component: TestsPage,
-  head: () => ({ meta: [{ title: "Tests — MediBill" }] }),
+  head: () => ({ meta: [{ title: "Tests — Kanti Diagnostic Centre" }] }),
 });
 
 interface Test {

@@ -12,8 +12,8 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
   head: () => ({
     meta: [
-      { title: "Sign in — MediBill" },
-      { name: "description", content: "Sign in to MediBill diagnostic center management system." },
+      { title: "Sign in — Kanti Diagnostic Centre" },
+      { name: "description", content: "Sign in to Kanti Diagnostic Centre diagnostic center management system." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -111,7 +111,7 @@ function AuthPage() {
             <Activity className="h-6 w-6 text-white" />
           </div>
           <div>
-            <div className="text-xl font-bold tracking-tight">MediBill</div>
+            <div className="text-xl font-bold tracking-tight">Kanti Diagnostic Centre</div>
             <div className="text-blue-200 text-xs font-medium">Diagnostic Center Suite</div>
           </div>
         </div>
@@ -162,7 +162,7 @@ function AuthPage() {
             >
               <Activity className="h-5 w-5" />
             </div>
-            <div className="text-lg font-bold">MediBill</div>
+            <div className="text-lg font-bold">Kanti Diagnostic Centre</div>
           </div>
 
           {/* Card */}
@@ -175,7 +175,7 @@ function AuthPage() {
               <p className="text-muted-foreground text-sm mt-1">
                 {activeTab === "signup"
                   ? "Set up your first admin account to get started."
-                  : "Sign in to your MediBill account to continue."}
+                  : "Sign in to your Kanti Diagnostic Centre account to continue."}
               </p>
             </div>
 
@@ -236,7 +236,7 @@ function AuthPage() {
                 </div>
                 <Button type="submit" className="w-full h-11 text-base" disabled={loading}>
                   {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Sign in to MediBill
+                  Sign in to Kanti Diagnostic Centre
                 </Button>
               </form>
             )}
@@ -298,7 +298,7 @@ function AuthPage() {
           </div>
 
           <p className="text-center text-xs text-muted-foreground mt-6">
-            Secured by Supabase · MediBill v1.0
+            Secured by Supabase · Kanti Diagnostic Centre v1.0
           </p>
         </div>
       </div>

@@ -58,13 +58,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MediBill — Diagnostic Center Management" },
+      { title: "Kanti Diagnostic Centre — Diagnostic Center Management" },
       {
         name: "description",
         content:
           "Professional diagnostic center billing, receipts, patient management and reports.",
       },
-      { property: "og:title", content: "MediBill — Diagnostic Center Management" },
+      { property: "og:title", content: "Kanti Diagnostic Centre — Diagnostic Center Management" },
       {
         property: "og:description",
         content:

@@ -21,7 +21,7 @@ import { z } from "zod";
 export const Route = createFileRoute("/_authenticated/receipts/$id")({
   component: ReceiptView,
   validateSearch: z.object({ print: z.coerce.number().optional() }),
-  head: () => ({ meta: [{ title: "Receipt — MediBill" }] }),
+  head: () => ({ meta: [{ title: "Receipt — Kanti Diagnostic Centre" }] }),
 });
 
 interface ReceiptDetail {

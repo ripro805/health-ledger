@@ -33,7 +33,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   component: Dashboard,
-  head: () => ({ meta: [{ title: "Dashboard — MediBill" }] }),
+  head: () => ({ meta: [{ title: "Dashboard — Kanti Diagnostic Centre" }] }),
 });
 
 interface Receipt {

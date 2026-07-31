@@ -27,7 +27,7 @@ import { useSession } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/doctors")({
   component: DoctorsPage,
-  head: () => ({ meta: [{ title: "Doctors — MediBill" }] }),
+  head: () => ({ meta: [{ title: "Doctors — Kanti Diagnostic Centre" }] }),
 });
 
 interface Doctor {

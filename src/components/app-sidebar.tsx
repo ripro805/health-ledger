@@ -79,7 +79,7 @@ export function AppSidebar() {
             <Activity className="h-4.5 w-4.5" style={{ width: "18px", height: "18px" }} />
           </div>
           <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-            <div className="text-sm font-bold tracking-tight text-foreground">MediBill</div>
+            <div className="text-sm font-bold tracking-tight text-foreground">Kanti Diagnostic Centre</div>
             <div className="text-[11px] text-muted-foreground font-medium">Diagnostic Center</div>
           </div>
         </div>

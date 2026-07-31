@@ -35,7 +35,7 @@ import {
 
 export const Route = createFileRoute("/_authenticated/receptionists")({
   component: ReceptionistsPage,
-  head: () => ({ meta: [{ title: "Receptionists — MediBill" }] }),
+  head: () => ({ meta: [{ title: "Receptionists — Kanti Diagnostic Centre" }] }),
 });
 
 function ReceptionistsPage() {

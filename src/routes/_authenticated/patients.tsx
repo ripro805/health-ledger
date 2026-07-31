@@ -9,7 +9,7 @@ import { shortDate, money } from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/patients")({
   component: Patients,
-  head: () => ({ meta: [{ title: "Patients — MediBill" }] }),
+  head: () => ({ meta: [{ title: "Patients — Kanti Diagnostic Centre" }] }),
 });
 
 interface PatientRow {
