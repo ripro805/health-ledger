@@ -42,16 +42,27 @@ function AuthedLayout() {
   if (data === undefined || !data.user) {
     return (
       <div className="min-h-screen grid place-items-center bg-background">
-        <div className="flex flex-col items-center gap-3">
-          <div
-            className="h-12 w-12 rounded-2xl grid place-items-center text-white shadow-lg"
-            style={{ background: "var(--gradient-primary)" }}
-          >
-            <Loader2 className="h-6 w-6 animate-spin" />
+        <div className="flex flex-col items-center gap-5">
+          <div className="relative h-28 w-28 grid place-items-center">
+            <span className="absolute inset-0 rounded-full border-2 border-primary/15" />
+            <span className="absolute inset-0 rounded-full border-2 border-transparent border-t-primary animate-spin [animation-duration:1.4s]" />
+            <span className="absolute inset-2 rounded-full border border-transparent border-b-primary/50 animate-spin [animation-duration:2.2s] [animation-direction:reverse]" />
+            <span className="absolute inset-0 rounded-full bg-primary/10 blur-xl animate-pulse" />
+            <img
+              src={kdcLogo.url}
+              alt="Kanti Diagnostic Centre logo"
+              className="relative h-16 w-16 object-contain animate-[pulse_2s_ease-in-out_infinite]"
+            />
           </div>
-          <p className="text-sm text-muted-foreground font-medium">Loading Kanti Diagnostic Centre…</p>
+          <div className="text-center">
+            <p className="text-sm font-semibold text-foreground tracking-tight">
+              Kanti Diagnostic Centre
+            </p>
+            <p className="text-xs text-muted-foreground mt-0.5">Loading your workspace…</p>
+          </div>
         </div>
       </div>
+
     );
   }
 
