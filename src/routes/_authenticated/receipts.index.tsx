@@ -15,7 +15,23 @@ import {
 import { money, shortDate, dateTime } from "@/lib/format";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Eye, Printer, DollarSign, History, Loader2, Search, FileText, Filter } from "lucide-react";
+import {
+  Eye,
+  Printer,
+  DollarSign,
+  History,
+  Loader2,
+  Search,
+  FileText,
+  Filter,
+  FlaskConical,
+} from "lucide-react";
+import {
+  PeriodFilter,
+  periodMatcher,
+  DEFAULT_PERIOD,
+  type PeriodValue,
+} from "@/components/period-filter";
 import { useSession } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/receipts/")({
@@ -335,6 +351,7 @@ interface ReceiptRow {
   due_amount: number;
   payment_status: string;
   created_at: string;
+  receipt_items?: { test_name: string }[];
   patients: { patient_name: string; phone: string; doctors: { doctor_name: string } | null } | null;
 }
 
