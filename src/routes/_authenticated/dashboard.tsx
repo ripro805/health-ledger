@@ -150,12 +150,13 @@ function Dashboard() {
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const weekAgo = new Date(today);
-  weekAgo.setDate(weekAgo.getDate() - 6);
   const monthAgo = new Date(today);
   monthAgo.setDate(monthAgo.getDate() - 29);
   const prevMonthAgo = new Date(monthAgo);
   prevMonthAgo.setDate(prevMonthAgo.getDate() - 30);
+
+  const match = periodMatcher(period);
+  const receipts = data.receipts.filter((r) => match(r.created_at));
 
   const todays = data.receipts.filter((r) => new Date(r.created_at) >= today);
   const monthly = data.receipts.filter((r) => new Date(r.created_at) >= monthAgo);
@@ -164,44 +165,46 @@ function Dashboard() {
     return d >= prevMonthAgo && d < monthAgo;
   });
 
-  const totalIncome = data.receipts.reduce((s, r) => s + Number(r.paid_amount), 0);
+  const totalIncome = receipts.reduce((s, r) => s + Number(r.paid_amount), 0);
   const todayIncome = todays.reduce((s, r) => s + Number(r.paid_amount), 0);
   const monthlyIncome = monthly.reduce((s, r) => s + Number(r.paid_amount), 0);
   const prevMonthlyIncome = prevMonthly.reduce((s, r) => s + Number(r.paid_amount), 0);
-  const pendingDue = data.receipts.reduce((s, r) => s + Number(r.due_amount), 0);
-  const paidCount = data.receipts.filter((r) => r.payment_status === "paid").length;
-  const partialCount = data.receipts.filter((r) => r.payment_status === "partial").length;
-  const unpaidCount = data.receipts.filter((r) => r.payment_status === "unpaid").length;
+  const pendingDue = receipts.reduce((s, r) => s + Number(r.due_amount), 0);
+  const paidCount = receipts.filter((r) => r.payment_status === "paid").length;
+  const partialCount = receipts.filter((r) => r.payment_status === "partial").length;
+  const unpaidCount = receipts.filter((r) => r.payment_status === "unpaid").length;
 
   const incomeGrowth =
     prevMonthlyIncome > 0
       ? Math.round(((monthlyIncome - prevMonthlyIncome) / prevMonthlyIncome) * 100)
       : 0;
 
-  // Daily data for last 14 days
+  // Daily buckets across the selected period (latest 30 days with activity window)
   const dayMap = new Map<string, { day: string; income: number; patients: number }>();
-  for (let i = 13; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    const key = d.toISOString().slice(0, 10);
-    dayMap.set(key, {
-      day: d.toLocaleDateString("en-US", { day: "2-digit", month: "short" }),
-      income: 0,
-      patients: 0,
-    });
-  }
-  data.receipts.forEach((r) => {
+  receipts.forEach((r) => {
     const key = r.created_at.slice(0, 10);
-    const e = dayMap.get(key);
-    if (e) {
-      e.income += Number(r.paid_amount);
-      e.patients += 1;
+    let e = dayMap.get(key);
+    if (!e) {
+      e = {
+        day: new Date(key + "T00:00:00").toLocaleDateString("en-US", {
+          day: "2-digit",
+          month: "short",
+        }),
+        income: 0,
+        patients: 0,
+      };
+      dayMap.set(key, e);
     }
+    e.income += Number(r.paid_amount);
+    e.patients += 1;
   });
-  const daily = Array.from(dayMap.values());
+  const daily = [...dayMap.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-30)
+    .map(([, v]) => v);
 
   const testCounts = new Map<string, number>();
-  data.receipts.forEach((r) =>
+  receipts.forEach((r) =>
     r.receipt_items?.forEach((i) =>
       testCounts.set(i.test_name, (testCounts.get(i.test_name) ?? 0) + 1),
     ),
@@ -216,6 +219,7 @@ function Dashboard() {
     { name: "Partial", value: partialCount, color: STATUS_COLORS.Partial },
     { name: "Unpaid", value: unpaidCount, color: STATUS_COLORS.Unpaid },
   ];
+
 
   return (
     <div className="p-4 md:p-6 space-y-6">
