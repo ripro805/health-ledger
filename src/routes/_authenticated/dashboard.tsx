@@ -283,7 +283,7 @@ function Dashboard() {
         />
         <StatCard
           icon={TrendingUp}
-          label="Total Income"
+          label="Income (period)"
           value={money(totalIncome)}
           accent="green"
           delay="delay-375"
@@ -316,7 +316,7 @@ function Dashboard() {
         <div className="lg:col-span-2 bg-card rounded-2xl border border-border p-6 shadow-[var(--shadow-card)]">
           <div className="mb-4">
             <h3 className="font-semibold text-foreground">Daily Income</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">Last 14 days revenue trend</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Revenue trend · {periodLabel(period)}</p>
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -353,7 +353,7 @@ function Dashboard() {
         <div className="bg-card rounded-2xl border border-border p-6 shadow-[var(--shadow-card)]">
           <div className="mb-4">
             <h3 className="font-semibold text-foreground">Payment Status</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">All-time distribution</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{periodLabel(period)}</p>
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -414,7 +414,7 @@ function Dashboard() {
         <div className="bg-card rounded-2xl border border-border p-6 shadow-[var(--shadow-card)]">
           <div className="mb-4">
             <h3 className="font-semibold text-foreground">Daily Patients</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">Last 14 days</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{periodLabel(period)}</p>
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
