@@ -228,7 +228,8 @@ function Dashboard() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Dashboard</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Live overview of your diagnostic center.
+            Showing <span className="font-semibold text-foreground">{periodLabel(period)}</span> —{" "}
+            {receipts.length} receipt{receipts.length !== 1 ? "s" : ""}
           </p>
         </div>
         <Button asChild size="lg">
@@ -237,6 +238,11 @@ function Dashboard() {
             New Receipt
           </Link>
         </Button>
+      </div>
+
+      {/* Period Filter */}
+      <div className="bg-card rounded-2xl border border-border p-4 shadow-[var(--shadow-card)]">
+        <PeriodFilter value={period} onChange={setPeriod} />
       </div>
 
       {/* Stat Cards */}
@@ -251,12 +257,13 @@ function Dashboard() {
         />
         <StatCard
           icon={ReceiptText}
-          label="Today's Receipts"
-          value={todays.length.toString()}
-          sub={`${data.receipts.length} all time`}
+          label="Receipts (period)"
+          value={receipts.length.toString()}
+          sub={`Today ${todays.length} · ${data.receipts.length} all time`}
           accent="blue"
           delay="delay-150"
         />
+
         <StatCard
           icon={Wallet}
           label="Monthly Income"
