@@ -25,23 +25,43 @@ export const Route = createFileRoute("/_authenticated/receipts/")({
 
 function ReceiptsList() {
   const [q, setQ] = useState("");
-  const [status, setStatus] = useState<string>("");
+  const [statuses, setStatuses] = useState<string[]>([]);
+  const [period, setPeriod] = useState<PeriodValue>(DEFAULT_PERIOD);
+  const [testNames, setTestNames] = useState<string[]>([]);
+  const [testSearch, setTestSearch] = useState("");
   const qc = useQueryClient();
 
+  const { data: allTests = [] } = useQuery({
+    queryKey: ["tests-filter"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("tests").select("id,test_name").order("test_name");
+      if (error) throw error;
+      return data as { id: string; test_name: string }[];
+    },
+  });
+
   const { data = [], isLoading } = useQuery({
-    queryKey: ["receipts", q, status],
+    queryKey: ["receipts", q, statuses, period, testNames],
     queryFn: async () => {
       let query = supabase
         .from("receipts")
         .select(
-          "id,receipt_number,grand_total,paid_amount,due_amount,payment_status,created_at,patients(patient_name,phone,doctors(doctor_name))",
+          "id,receipt_number,grand_total,paid_amount,due_amount,payment_status,created_at,receipt_items(test_name),patients(patient_name,phone,doctors(doctor_name))",
         )
         .order("created_at", { ascending: false })
-        .limit(200);
-      if (status) query = query.eq("payment_status", status);
+        .limit(500);
+      if (statuses.length) query = query.in("payment_status", statuses);
       const { data, error } = await query;
       if (error) throw error;
       let rows = data as unknown as ReceiptRow[];
+      const inPeriod = periodMatcher(period);
+      rows = rows.filter((r) => inPeriod(r.created_at));
+      if (testNames.length) {
+        const wanted = new Set(testNames.map((t) => t.toLowerCase()));
+        rows = rows.filter((r) =>
+          (r.receipt_items ?? []).some((i) => wanted.has(i.test_name.toLowerCase())),
+        );
+      }
       const s = q.trim().toLowerCase();
       if (s) {
         rows = rows.filter(
@@ -58,11 +78,19 @@ function ReceiptsList() {
 
   const [payTarget, setPayTarget] = useState<ReceiptRow | null>(null);
   const statusFilters = [
-    { value: "", label: "All" },
     { value: "paid", label: "Paid" },
     { value: "partial", label: "Partial" },
     { value: "unpaid", label: "Unpaid" },
   ];
+
+  const toggle = (arr: string[], v: string) =>
+    arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
+
+  const visibleTests = allTests.filter((t) =>
+    t.test_name.toLowerCase().includes(testSearch.trim().toLowerCase()),
+  );
+
+  const activeFilters = statuses.length + testNames.length + (period.key === "all" ? 0 : 1);
 
   return (
     <div className="p-4 md:p-6 space-y-5 animate-fade-in">
@@ -83,7 +111,7 @@ function ReceiptsList() {
       </div>
 
       {/* Search & Filters */}
-      <div className="bg-card rounded-2xl border border-border p-4 shadow-[var(--shadow-card)]">
+      <div className="bg-card rounded-2xl border border-border p-4 shadow-[var(--shadow-card)] space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
           {/* Search */}
           <div className="relative flex-1">
@@ -96,15 +124,25 @@ function ReceiptsList() {
             />
           </div>
 
-          {/* Status Filter Chips */}
+          {/* Status Filter Chips (multi-select) */}
           <div className="flex items-center gap-2 flex-wrap">
             <Filter className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+            <button
+              onClick={() => setStatuses([])}
+              className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 ${
+                statuses.length === 0
+                  ? "bg-primary text-primary-foreground shadow-sm"
+                  : "bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80"
+              }`}
+            >
+              All
+            </button>
             {statusFilters.map((f) => (
               <button
                 key={f.value}
-                onClick={() => setStatus(f.value)}
+                onClick={() => setStatuses((s) => toggle(s, f.value))}
                 className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all duration-150 ${
-                  status === f.value
+                  statuses.includes(f.value)
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "bg-secondary text-muted-foreground hover:text-foreground hover:bg-secondary/80"
                 }`}
@@ -114,7 +152,59 @@ function ReceiptsList() {
             ))}
           </div>
         </div>
+
+        {/* Period Filter */}
+        <PeriodFilter value={period} onChange={setPeriod} />
+
+        {/* Test Name Filter (multi-select) */}
+        <div className="space-y-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <FlaskConical className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+              Tests {testNames.length > 0 ? `(${testNames.length} selected)` : ""}
+            </span>
+            <Input
+              placeholder="Search tests…"
+              value={testSearch}
+              onChange={(e) => setTestSearch(e.target.value)}
+              className="h-8 max-w-[16rem] text-xs rounded-full px-3"
+            />
+            {activeFilters > 0 && (
+              <button
+                onClick={() => {
+                  setStatuses([]);
+                  setTestNames([]);
+                  setTestSearch("");
+                  setPeriod(DEFAULT_PERIOD);
+                }}
+                className="ml-auto text-xs font-semibold text-primary hover:underline"
+              >
+                Clear all filters
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
+            {visibleTests.length === 0 ? (
+              <span className="text-xs text-muted-foreground">No tests found</span>
+            ) : (
+              visibleTests.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setTestNames((s) => toggle(s, t.test_name))}
+                  className={`px-3 py-1 rounded-full text-xs font-medium border transition-all duration-150 ${
+                    testNames.includes(t.test_name)
+                      ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                      : "bg-secondary text-muted-foreground border-transparent hover:text-foreground"
+                  }`}
+                >
+                  {t.test_name}
+                </button>
+              ))
+            )}
+          </div>
+        </div>
       </div>
+
 
       {/* Table */}
       <div className="bg-card rounded-2xl border border-border shadow-[var(--shadow-card)] overflow-hidden">
