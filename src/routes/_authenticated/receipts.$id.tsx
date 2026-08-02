@@ -268,7 +268,7 @@ function ReceiptView() {
                 <InfoRow label="Phone" value={data.patients?.phone} />
                 <InfoRow label="Age" value={data.patients?.age?.toString()} />
                 <InfoRow label="Gender" value={data.patients?.gender ?? ""} />
-                <InfoRow label="Doctor" value={data.patients?.doctors?.doctor_name} />
+                <InfoRow label="Referred by" value={data.patients?.doctors?.doctor_name} />
                 <InfoRow label="Address" value={data.patients?.address ?? ""} />
               </div>
             </section>
