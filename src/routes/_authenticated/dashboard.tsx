@@ -88,6 +88,7 @@ function CustomTooltip({
 }
 
 function Dashboard() {
+  const [period, setPeriod] = useState<PeriodValue>(DEFAULT_PERIOD);
   const { data, isLoading } = useQuery({
     queryKey: ["dashboard"],
     queryFn: async () => {
