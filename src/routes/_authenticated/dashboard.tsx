@@ -1,6 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import {
+  PeriodFilter,
+  periodMatcher,
+  periodLabel,
+  DEFAULT_PERIOD,
+  type PeriodValue,
+} from "@/components/period-filter";
 import { money } from "@/lib/format";
 import {
   Users,
@@ -88,6 +96,7 @@ function CustomTooltip({
 }
 
 function Dashboard() {
+  const [period, setPeriod] = useState<PeriodValue>(DEFAULT_PERIOD);
   const { data, isLoading } = useQuery({
     queryKey: ["dashboard"],
     queryFn: async () => {
@@ -141,12 +150,13 @@ function Dashboard() {
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const weekAgo = new Date(today);
-  weekAgo.setDate(weekAgo.getDate() - 6);
   const monthAgo = new Date(today);
   monthAgo.setDate(monthAgo.getDate() - 29);
   const prevMonthAgo = new Date(monthAgo);
   prevMonthAgo.setDate(prevMonthAgo.getDate() - 30);
+
+  const match = periodMatcher(period);
+  const receipts = data.receipts.filter((r) => match(r.created_at));
 
   const todays = data.receipts.filter((r) => new Date(r.created_at) >= today);
   const monthly = data.receipts.filter((r) => new Date(r.created_at) >= monthAgo);
@@ -155,44 +165,46 @@ function Dashboard() {
     return d >= prevMonthAgo && d < monthAgo;
   });
 
-  const totalIncome = data.receipts.reduce((s, r) => s + Number(r.paid_amount), 0);
+  const totalIncome = receipts.reduce((s, r) => s + Number(r.paid_amount), 0);
   const todayIncome = todays.reduce((s, r) => s + Number(r.paid_amount), 0);
   const monthlyIncome = monthly.reduce((s, r) => s + Number(r.paid_amount), 0);
   const prevMonthlyIncome = prevMonthly.reduce((s, r) => s + Number(r.paid_amount), 0);
-  const pendingDue = data.receipts.reduce((s, r) => s + Number(r.due_amount), 0);
-  const paidCount = data.receipts.filter((r) => r.payment_status === "paid").length;
-  const partialCount = data.receipts.filter((r) => r.payment_status === "partial").length;
-  const unpaidCount = data.receipts.filter((r) => r.payment_status === "unpaid").length;
+  const pendingDue = receipts.reduce((s, r) => s + Number(r.due_amount), 0);
+  const paidCount = receipts.filter((r) => r.payment_status === "paid").length;
+  const partialCount = receipts.filter((r) => r.payment_status === "partial").length;
+  const unpaidCount = receipts.filter((r) => r.payment_status === "unpaid").length;
 
   const incomeGrowth =
     prevMonthlyIncome > 0
       ? Math.round(((monthlyIncome - prevMonthlyIncome) / prevMonthlyIncome) * 100)
       : 0;
 
-  // Daily data for last 14 days
+  // Daily buckets across the selected period (latest 30 days with activity window)
   const dayMap = new Map<string, { day: string; income: number; patients: number }>();
-  for (let i = 13; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    const key = d.toISOString().slice(0, 10);
-    dayMap.set(key, {
-      day: d.toLocaleDateString("en-US", { day: "2-digit", month: "short" }),
-      income: 0,
-      patients: 0,
-    });
-  }
-  data.receipts.forEach((r) => {
+  receipts.forEach((r) => {
     const key = r.created_at.slice(0, 10);
-    const e = dayMap.get(key);
-    if (e) {
-      e.income += Number(r.paid_amount);
-      e.patients += 1;
+    let e = dayMap.get(key);
+    if (!e) {
+      e = {
+        day: new Date(key + "T00:00:00").toLocaleDateString("en-US", {
+          day: "2-digit",
+          month: "short",
+        }),
+        income: 0,
+        patients: 0,
+      };
+      dayMap.set(key, e);
     }
+    e.income += Number(r.paid_amount);
+    e.patients += 1;
   });
-  const daily = Array.from(dayMap.values());
+  const daily = [...dayMap.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-30)
+    .map(([, v]) => v);
 
   const testCounts = new Map<string, number>();
-  data.receipts.forEach((r) =>
+  receipts.forEach((r) =>
     r.receipt_items?.forEach((i) =>
       testCounts.set(i.test_name, (testCounts.get(i.test_name) ?? 0) + 1),
     ),
@@ -208,6 +220,7 @@ function Dashboard() {
     { name: "Unpaid", value: unpaidCount, color: STATUS_COLORS.Unpaid },
   ];
 
+
   return (
     <div className="p-4 md:p-6 space-y-6">
       {/* Header */}
@@ -215,7 +228,8 @@ function Dashboard() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Dashboard</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Live overview of your diagnostic center.
+            Showing <span className="font-semibold text-foreground">{periodLabel(period)}</span> —{" "}
+            {receipts.length} receipt{receipts.length !== 1 ? "s" : ""}
           </p>
         </div>
         <Button asChild size="lg">
@@ -224,6 +238,11 @@ function Dashboard() {
             New Receipt
           </Link>
         </Button>
+      </div>
+
+      {/* Period Filter */}
+      <div className="bg-card rounded-2xl border border-border p-4 shadow-[var(--shadow-card)]">
+        <PeriodFilter value={period} onChange={setPeriod} />
       </div>
 
       {/* Stat Cards */}
@@ -238,12 +257,13 @@ function Dashboard() {
         />
         <StatCard
           icon={ReceiptText}
-          label="Today's Receipts"
-          value={todays.length.toString()}
-          sub={`${data.receipts.length} all time`}
+          label="Receipts (period)"
+          value={receipts.length.toString()}
+          sub={`Today ${todays.length} · ${data.receipts.length} all time`}
           accent="blue"
           delay="delay-150"
         />
+
         <StatCard
           icon={Wallet}
           label="Monthly Income"
@@ -263,7 +283,7 @@ function Dashboard() {
         />
         <StatCard
           icon={TrendingUp}
-          label="Total Income"
+          label="Income (period)"
           value={money(totalIncome)}
           accent="green"
           delay="delay-375"
@@ -296,7 +316,7 @@ function Dashboard() {
         <div className="lg:col-span-2 bg-card rounded-2xl border border-border p-6 shadow-[var(--shadow-card)]">
           <div className="mb-4">
             <h3 className="font-semibold text-foreground">Daily Income</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">Last 14 days revenue trend</p>
+            <p className="text-xs text-muted-foreground mt-0.5">Revenue trend · {periodLabel(period)}</p>
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -333,7 +353,7 @@ function Dashboard() {
         <div className="bg-card rounded-2xl border border-border p-6 shadow-[var(--shadow-card)]">
           <div className="mb-4">
             <h3 className="font-semibold text-foreground">Payment Status</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">All-time distribution</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{periodLabel(period)}</p>
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -394,7 +414,7 @@ function Dashboard() {
         <div className="bg-card rounded-2xl border border-border p-6 shadow-[var(--shadow-card)]">
           <div className="mb-4">
             <h3 className="font-semibold text-foreground">Daily Patients</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">Last 14 days</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{periodLabel(period)}</p>
           </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
