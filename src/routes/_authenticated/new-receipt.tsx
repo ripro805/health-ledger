@@ -114,22 +114,29 @@ function NewReceipt() {
     if (parseFloat(paidAmount) > grandTotal) setPaidAmount(String(grandTotal));
   }, [grandTotal, paidAmount]);
 
-  function addTest(t: Test) {
-    setSelected((s) => [
-      ...s,
-      {
-        key: crypto.randomUUID(),
-        test_id: t.id,
-        test_name: t.test_name,
-        price: Number(t.price),
-        allow_discount: t.allow_discount,
-      },
-    ]);
-    setTestOpen(false);
+  function toggleTest(t: Test) {
+    setSelected((s) => {
+      const exists = s.find((x) => x.test_id === t.id);
+      if (exists) return s.filter((x) => x.key !== exists.key);
+      return [
+        ...s,
+        {
+          key: crypto.randomUUID(),
+          test_id: t.id,
+          test_name: t.test_name,
+          price: Number(t.price),
+          allow_discount: t.allow_discount,
+        },
+      ];
+    });
   }
   function removeTest(k: string) {
     setSelected((s) => s.filter((x) => x.key !== k));
   }
+
+  const filteredTests = tests.filter((t) =>
+    t.test_name.toLowerCase().includes(testSearch.trim().toLowerCase()),
+  );
 
   function clearAll() {
     setPatient({ patient_name: "", phone: "", age: "", gender: "", address: "" });
