@@ -69,7 +69,7 @@ function NewReceipt() {
   const [doctorName, setDoctorName] = useState("");
   const [doctorOpen, setDoctorOpen] = useState(false);
   const [selected, setSelected] = useState<SelectedTest[]>([]);
-  const [testOpen, setTestOpen] = useState(false);
+  const [testSearch, setTestSearch] = useState("");
   const [discountPct, setDiscountPct] = useState("0");
   const [paidAmount, setPaidAmount] = useState("0");
   const [saving, setSaving] = useState(false);
