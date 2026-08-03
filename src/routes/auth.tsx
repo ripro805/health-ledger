@@ -61,7 +61,7 @@ function AuthPage() {
     const f = new FormData(e.currentTarget);
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email: String(f.get("email") || ""),
         password: String(f.get("password") || ""),
         options: {
@@ -73,8 +73,14 @@ function AuthPage() {
         toast.error(error.message);
         return;
       }
+      if (!data.session) {
+        setInfo("Account created. Check your email and click the activation link to sign in.");
+        toast.success("Confirmation email sent");
+        setActiveTab("signin");
+        return;
+      }
       await queryClient.invalidateQueries({ queryKey: ["session"] });
-      toast.success("Admin account created. Signing you in…");
+      toast.success("Account created. Signing you in…");
       navigate({ to: "/", replace: true });
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "An error occurred during sign up");
@@ -82,6 +88,27 @@ function AuthPage() {
       setLoading(false);
     }
   }
+
+  async function handleForgot(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    setLoading(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(String(f.get("email") || ""), {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (error) {
+        toast.error(error.message);
+        return;
+      }
+      setInfo("Password reset link sent. Check your email inbox.");
+      toast.success("Reset email sent");
+      setActiveTab("signin");
+    } finally {
+      setLoading(false);
+    }
+  }
+
 
   const features = [
     { icon: Zap, text: "Instant receipt generation" },
