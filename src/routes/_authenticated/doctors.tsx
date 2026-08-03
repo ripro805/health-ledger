@@ -1,3 +1,5 @@
+import { Link } from "@tanstack/react-router";
+import { money, shortDate } from "@/lib/format";
 import { createFileRoute } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -236,5 +238,133 @@ function DoctorsPage() {
       <DoctorDetailDialog doctor={detail} onClose={() => setDetail(null)} />
     </div>
 
+  );
+}
+
+interface DoctorPatient {
+  id: string;
+  patient_name: string;
+  phone: string;
+  age: number | null;
+  gender: string | null;
+  created_at: string;
+  receipts: { id: string; receipt_number: string; grand_total: number; due_amount: number; created_at: string }[];
+}
+
+function DoctorDetailDialog({
+  doctor,
+  onClose,
+}: {
+  doctor: { id: string; doctor_name: string } | null;
+  onClose: () => void;
+}) {
+  const { data = [], isLoading } = useQuery({
+    queryKey: ["doctor-detail", doctor?.id],
+    enabled: !!doctor,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("patients")
+        .select(
+          "id,patient_name,phone,age,gender,created_at,receipts(id,receipt_number,grand_total,due_amount,created_at)",
+        )
+        .eq("doctor_id", doctor!.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data as unknown as DoctorPatient[];
+    },
+  });
+
+  const receipts = data.flatMap((p) => p.receipts);
+  const billed = receipts.reduce((s, r) => s + Number(r.grand_total), 0);
+  const due = receipts.reduce((s, r) => s + Number(r.due_amount), 0);
+
+  return (
+    <Dialog open={!!doctor} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>{doctor?.doctor_name}</DialogTitle>
+        </DialogHeader>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[
+            { label: "Patients referred", value: String(data.length) },
+            { label: "Receipts", value: String(receipts.length) },
+            { label: "Total billed", value: money(billed) },
+            { label: "Outstanding due", value: money(due) },
+          ].map((s) => (
+            <div key={s.label} className="rounded-xl bg-secondary p-3">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">
+                {s.label}
+              </div>
+              <div className="font-bold tabular-nums">{s.value}</div>
+            </div>
+          ))}
+        </div>
+
+        <div className="rounded-xl border border-border overflow-hidden max-h-[50vh] overflow-y-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Patient</TableHead>
+                <TableHead>Phone</TableHead>
+                <TableHead>Age / Gender</TableHead>
+                <TableHead>Receipts</TableHead>
+                <TableHead className="text-right">Billed</TableHead>
+                <TableHead className="text-right">Due</TableHead>
+                <TableHead>Registered</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading && (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-6">
+                    <Loader2 className="h-4 w-4 animate-spin inline" />
+                  </TableCell>
+                </TableRow>
+              )}
+              {!isLoading && data.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={7} className="text-center py-6 text-sm text-muted-foreground">
+                    No patients referred yet.
+                  </TableCell>
+                </TableRow>
+              )}
+              {data.map((p) => {
+                const b = p.receipts.reduce((s, r) => s + Number(r.grand_total), 0);
+                const d = p.receipts.reduce((s, r) => s + Number(r.due_amount), 0);
+                return (
+                  <TableRow key={p.id}>
+                    <TableCell className="font-medium">{p.patient_name}</TableCell>
+                    <TableCell className="text-xs">{p.phone}</TableCell>
+                    <TableCell className="text-xs">
+                      {p.age ?? "—"} / {p.gender ?? "—"}
+                    </TableCell>
+                    <TableCell className="text-xs">
+                      {p.receipts.map((r) => (
+                        <Link
+                          key={r.id}
+                          to="/receipts/$id"
+                          params={{ id: r.id }}
+                          className="text-primary hover:underline block font-mono"
+                        >
+                          {r.receipt_number}
+                        </Link>
+                      ))}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums">{money(b)}</TableCell>
+                    <TableCell
+                      className={`text-right tabular-nums ${d > 0 ? "text-red-500" : "text-muted-foreground"}`}
+                    >
+                      {money(d)}
+                    </TableCell>
+                    <TableCell className="text-xs">{shortDate(p.created_at)}</TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
