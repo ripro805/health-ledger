@@ -156,7 +156,7 @@
 
 /* Print: only .print-area is visible */
 @media print {
-  @page { size: A4; margin: 12mm; }
+  @page { size: A5; margin: 8mm; }
   body { background: white !important; }
   body * { visibility: hidden !important; }
   .print-area, .print-area * { visibility: visible !important; }
