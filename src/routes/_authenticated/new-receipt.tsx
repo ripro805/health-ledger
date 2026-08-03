@@ -31,7 +31,7 @@ import {
   ArrowRight,
   Search,
 } from "lucide-react";
-import { money } from "@/lib/format";
+import { money, stripDr, withDrPrefix } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 
@@ -154,10 +154,11 @@ function NewReceipt() {
 
     setSaving(true);
     try {
-      const trimmed = doctorName.trim();
+      const trimmed = withDrPrefix(doctorName);
       const existing = doctors.find(
-        (d) => d.doctor_name.trim().toLowerCase() === trimmed.toLowerCase(),
+        (d) => stripDr(d.doctor_name).toLowerCase() === stripDr(trimmed).toLowerCase(),
       );
+
       let doctorId: string;
       if (existing) {
         doctorId = existing.id;
@@ -351,27 +352,30 @@ function NewReceipt() {
                 </Label>
                 <div className="relative">
                   <Stethoscope className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10" />
+                  <span className="absolute left-9 top-1/2 -translate-y-1/2 text-sm font-semibold text-foreground z-10">
+                    Dr.
+                  </span>
                   <Input
                     value={doctorName}
                     onChange={(e) => {
-                      setDoctorName(e.target.value);
+                      setDoctorName(stripDr(e.target.value));
                       setDoctorOpen(true);
                     }}
                     onFocus={() => setDoctorOpen(true)}
                     onBlur={() => setTimeout(() => setDoctorOpen(false), 150)}
-                    placeholder="Dr. Rahman (type to search or add new)"
+                    placeholder="Karim Hasan (type to search or add new)"
                     autoComplete="off"
-                    className="pl-10"
+                    className="pl-[4.25rem]"
                   />
                   {doctorOpen &&
                     doctorName.trim() &&
                     (() => {
-                      const q = doctorName.trim().toLowerCase();
+                      const q = stripDr(doctorName).toLowerCase();
                       const matches = doctors
                         .filter(
                           (d) =>
-                            d.doctor_name.toLowerCase().includes(q) &&
-                            d.doctor_name.toLowerCase() !== q,
+                            stripDr(d.doctor_name).toLowerCase().includes(q) &&
+                            stripDr(d.doctor_name).toLowerCase() !== q,
                         )
                         .slice(0, 6);
                       if (matches.length === 0) return null;
@@ -384,18 +388,19 @@ function NewReceipt() {
                               className="w-full text-left px-4 py-2.5 text-sm hover:bg-secondary flex items-center gap-2 transition-colors"
                               onMouseDown={(e) => {
                                 e.preventDefault();
-                                setDoctorName(d.doctor_name);
+                                setDoctorName(stripDr(d.doctor_name));
                                 setDoctorOpen(false);
                               }}
                             >
                               <Check className="h-3.5 w-3.5 text-emerald-500" />
-                              {d.doctor_name}
+                              {withDrPrefix(d.doctor_name)}
                             </button>
                           ))}
                         </div>
                       );
                     })()}
                 </div>
+
               </div>
             </div>
           </section>
