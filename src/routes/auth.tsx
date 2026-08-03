@@ -308,10 +308,23 @@ function AuthPage() {
                     </button>
                   </div>
                 </div>
+                <div className="flex justify-end -mt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveTab("forgot");
+                      setInfo("");
+                    }}
+                    className="text-sm font-medium text-primary hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
                 <Button type="submit" className="w-full h-11 text-base" disabled={loading}>
                   {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                   Sign in to Kanti Diagnostic Centre
                 </Button>
+
               </form>
             )}
 
