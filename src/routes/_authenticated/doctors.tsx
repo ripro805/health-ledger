@@ -232,6 +232,9 @@ function DoctorsPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <DoctorDetailDialog doctor={detail} onClose={() => setDetail(null)} />
     </div>
+
   );
 }
