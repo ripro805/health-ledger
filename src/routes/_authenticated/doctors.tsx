@@ -135,13 +135,17 @@ function DoctorsPage() {
                   0,
                 );
                 return (
-                  <TableRow key={d.id}>
+                  <TableRow
+                    key={d.id}
+                    className="cursor-pointer"
+                    onClick={() => setDetail({ id: d.id, doctor_name: d.doctor_name })}
+                  >
                     <TableCell className="font-medium">{d.doctor_name}</TableCell>
                     <TableCell>{d.patients.length}</TableCell>
                     <TableCell className="text-right tabular-nums">
                       ৳{total.toLocaleString("en-IN")}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                       <Button size="icon" variant="ghost" onClick={() => setEditing(d)}>
                         <Pencil className="h-4 w-4" />
                       </Button>
@@ -156,6 +160,7 @@ function DoctorsPage() {
                   </TableRow>
                 );
               })}
+
             </TableBody>
           </Table>
         </CardContent>
