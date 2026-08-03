@@ -198,21 +198,36 @@ function AuthPage() {
             {/* Header */}
             <div className="mb-8">
               <h2 className="text-2xl font-bold text-foreground tracking-tight">
-                {activeTab === "signup" ? "Create Admin Account" : "Welcome back"}
+                {activeTab === "signup"
+                  ? "Create your account"
+                  : activeTab === "forgot"
+                    ? "Reset your password"
+                    : "Welcome back"}
               </h2>
               <p className="text-muted-foreground text-sm mt-1">
                 {activeTab === "signup"
-                  ? "Set up your first admin account to get started."
-                  : "Sign in to your Kanti Diagnostic Centre account to continue."}
+                  ? "New accounts get receptionist access after email activation."
+                  : activeTab === "forgot"
+                    ? "We'll email you a secure link to set a new password."
+                    : "Sign in to your Kanti Diagnostic Centre account to continue."}
               </p>
             </div>
+
+            {info && (
+              <div className="mb-5 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-sm text-foreground">
+                {info}
+              </div>
+            )}
 
             <div className="flex rounded-xl bg-secondary p-1 mb-6">
               {(["signin", "signup"] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
-                  onClick={() => setActiveTab(tab)}
+                  onClick={() => {
+                    setActiveTab(tab);
+                    setInfo("");
+                  }}
                   className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-all duration-150 ${
                     activeTab === tab
                       ? "bg-card text-foreground shadow-sm"
@@ -223,6 +238,37 @@ function AuthPage() {
                 </button>
               ))}
             </div>
+
+            {/* Forgot Password Form */}
+            {activeTab === "forgot" && (
+              <form onSubmit={handleForgot} className="space-y-5 animate-fade-in">
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-foreground">Email address</label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      name="email"
+                      type="email"
+                      required
+                      placeholder="you@example.com"
+                      className="pl-10"
+                    />
+                  </div>
+                </div>
+                <Button type="submit" className="w-full h-11 text-base" disabled={loading}>
+                  {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  Send reset link
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("signin")}
+                  className="w-full text-sm text-muted-foreground hover:text-foreground"
+                >
+                  Back to sign in
+                </button>
+              </form>
+            )}
+
 
             {/* Sign In Form */}
             {activeTab === "signin" && (
