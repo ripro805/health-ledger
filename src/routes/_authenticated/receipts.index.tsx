@@ -271,37 +271,38 @@ function ReceiptsList() {
             {data.map((r, idx) => (
               <div
                 key={r.id}
-                className={`group flex flex-col md:grid md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_auto_auto_auto_auto] gap-1 md:gap-0 px-6 py-3.5 hover:bg-secondary/30 transition-colors duration-100 ${idx % 2 === 1 ? "bg-secondary/10" : ""}`}
+                className={`group flex flex-col md:grid ${RECEIPT_COLS} items-center gap-1 md:gap-x-3 md:gap-y-0 px-6 py-3.5 hover:bg-secondary/30 transition-colors duration-100 ${idx % 2 === 1 ? "bg-secondary/10" : ""}`}
               >
                 {/* Mobile label layout + desktop grid */}
-                <div className="font-mono text-xs text-primary font-semibold md:self-center">
+                <div className="w-full font-mono text-xs text-primary font-semibold truncate">
                   {r.receipt_number}
                 </div>
-                <div className="text-xs text-muted-foreground md:self-center md:px-2">
+                <div className="w-full text-xs text-muted-foreground">
                   {shortDate(r.created_at)}
                 </div>
-                <div className="font-medium text-sm md:self-center md:px-2">
+                <div className="w-full font-medium text-sm truncate">
                   {r.patients?.patient_name}
                 </div>
-                <div className="text-xs text-muted-foreground md:self-center md:px-2">
+                <div className="w-full text-xs text-muted-foreground truncate">
                   {r.patients?.phone}
                 </div>
-                <div className="text-xs text-muted-foreground md:self-center md:px-2">
+                <div className="w-full text-xs text-muted-foreground truncate">
                   {r.patients?.doctors?.doctor_name}
                 </div>
-                <div className="text-right tabular-nums text-sm font-semibold md:self-center md:px-2">
+                <div className="w-full text-right tabular-nums text-sm font-semibold">
                   {money(r.grand_total)}
                 </div>
-                <div className="text-right tabular-nums text-sm text-emerald-600 font-medium md:self-center md:px-2">
+                <div className="w-full text-right tabular-nums text-sm text-emerald-600 font-medium">
                   {money(r.paid_amount)}
                 </div>
-                <div className="text-right tabular-nums text-sm text-red-500 font-medium md:self-center md:px-2">
+                <div className="w-full text-right tabular-nums text-sm text-red-500 font-medium">
                   {money(r.due_amount)}
                 </div>
-                <div className="md:self-center md:px-2">
+                <div className="w-full">
                   <StatusBadge status={r.payment_status} />
                 </div>
-                <div className="flex gap-1 justify-end md:self-center">
+                <div className="w-full flex gap-1 justify-end">
+
                   <Button asChild size="icon" variant="ghost" title="View" className="h-8 w-8">
                     <Link to="/receipts/$id" params={{ id: r.id }}>
                       <Eye className="h-3.5 w-3.5" />
