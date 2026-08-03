@@ -138,7 +138,7 @@ function ReceiptView() {
             });
           },
         },
-        jsPDF: { unit: "mm" as const, format: "a4", orientation: "portrait" as const },
+        jsPDF: { unit: "mm" as const, format: "a5", orientation: "portrait" as const },
       };
 
       await html2pdf().set(opt).from(element).save();
@@ -215,7 +215,7 @@ function ReceiptView() {
       </div>
 
       {/* Receipt Document */}
-      <div className="print-area mx-auto max-w-[820px] bg-white text-slate-900 shadow-xl rounded-2xl overflow-hidden border border-slate-200">
+      <div className="print-area mx-auto max-w-[560px] bg-white text-slate-900 shadow-xl rounded-2xl overflow-hidden border border-slate-200">
         <div className="relative">
           {/* Stamp */}
           <div className={`stamp ${stampColor}`}>{stampLabel}</div>
