@@ -70,19 +70,23 @@ function Patients() {
       </div>
 
       {/* Table */}
-      <div className="bg-card rounded-2xl border border-border shadow-[var(--shadow-card)] overflow-hidden">
+      <div className="bg-card rounded-2xl border border-border shadow-[var(--shadow-card)] overflow-hidden overflow-x-auto">
         {/* Header */}
-        <div className="hidden md:grid grid-cols-[1fr_auto_auto_auto_1fr_auto_auto_auto_auto] gap-0 bg-secondary/40 border-b border-border px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+        <div
+          className={`hidden md:grid ${PATIENT_COLS} items-center gap-x-3 bg-secondary/40 border-b border-border px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide`}
+        >
           <div>Name</div>
-          <div className="px-3">Phone</div>
-          <div className="px-3">Age</div>
-          <div className="px-3">Gender</div>
-          <div className="px-3">Doctor</div>
-          <div className="px-3 text-center">Receipts</div>
-          <div className="px-3 text-right">Total Billed</div>
-          <div className="px-3 text-right">Due</div>
-          <div className="px-3">Registered</div>
+          <div>Phone</div>
+          <div className="text-center">Age</div>
+          <div>Gender</div>
+          <div>Doctor</div>
+          <div className="text-center">Receipts</div>
+          <div className="text-right">Total Billed</div>
+          <div className="text-right">Due</div>
+          <div>Registered</div>
+          <div className="text-right">View</div>
         </div>
+
 
         {/* Loading */}
         {isLoading && (
