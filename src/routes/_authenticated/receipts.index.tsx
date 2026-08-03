@@ -223,20 +223,23 @@ function ReceiptsList() {
 
 
       {/* Table */}
-      <div className="bg-card rounded-2xl border border-border shadow-[var(--shadow-card)] overflow-hidden">
+      <div className="bg-card rounded-2xl border border-border shadow-[var(--shadow-card)] overflow-hidden overflow-x-auto">
         {/* Table Header */}
-        <div className="grid grid-cols-[1fr_auto_1fr_auto_1fr_auto_auto_auto_auto_auto] gap-0 bg-secondary/40 border-b border-border px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide hidden md:grid">
+        <div
+          className={`hidden md:grid ${RECEIPT_COLS} items-center gap-x-3 bg-secondary/40 border-b border-border px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide`}
+        >
           <div>Receipt</div>
-          <div className="px-2">Date</div>
-          <div className="px-2">Patient</div>
-          <div className="px-2">Phone</div>
-          <div className="px-2">Doctor</div>
-          <div className="px-2 text-right">Total</div>
-          <div className="px-2 text-right">Paid</div>
-          <div className="px-2 text-right">Due</div>
-          <div className="px-2">Status</div>
+          <div>Date</div>
+          <div>Patient</div>
+          <div>Phone</div>
+          <div>Doctor</div>
+          <div className="text-right">Total</div>
+          <div className="text-right">Paid</div>
+          <div className="text-right">Due</div>
+          <div>Status</div>
           <div className="text-right">Actions</div>
         </div>
+
 
         {/* Loading State */}
         {isLoading && (
