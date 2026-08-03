@@ -24,8 +24,10 @@ function AuthPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [loading, setLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState<"signin" | "signup">("signin");
+  const [activeTab, setActiveTab] = useState<"signin" | "signup" | "forgot">("signin");
   const [showPassword, setShowPassword] = useState(false);
+  const [info, setInfo] = useState("");
+
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
