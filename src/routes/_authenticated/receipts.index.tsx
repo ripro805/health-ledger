@@ -39,7 +39,11 @@ export const Route = createFileRoute("/_authenticated/receipts/")({
   head: () => ({ meta: [{ title: "Receipts — Kanti Diagnostic Centre" }] }),
 });
 
+const RECEIPT_COLS =
+  "md:grid-cols-[140px_110px_minmax(130px,1.2fr)_120px_minmax(130px,1fr)_100px_100px_100px_92px_112px]";
+
 function ReceiptsList() {
+
   const [q, setQ] = useState("");
   const [statuses, setStatuses] = useState<string[]>([]);
   const [period, setPeriod] = useState<PeriodValue>(DEFAULT_PERIOD);
