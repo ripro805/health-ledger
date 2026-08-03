@@ -40,6 +40,8 @@ function DoctorsPage() {
   const { data: session } = useSession();
   const qc = useQueryClient();
   const [editing, setEditing] = useState<Doctor | null>(null);
+  const [detail, setDetail] = useState<{ id: string; doctor_name: string } | null>(null);
+
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const { data = [], isLoading } = useQuery({
