@@ -23,7 +23,11 @@ interface PatientRow {
   receipts: { id: string; grand_total: number; due_amount: number }[];
 }
 
+const PATIENT_COLS =
+  "md:grid-cols-[minmax(140px,1.4fr)_120px_56px_84px_minmax(130px,1fr)_88px_120px_110px_120px_56px]";
+
 function Patients() {
+
   const [q, setQ] = useState("");
   const { data = [], isLoading } = useQuery({
     queryKey: ["patients"],
@@ -70,19 +74,23 @@ function Patients() {
       </div>
 
       {/* Table */}
-      <div className="bg-card rounded-2xl border border-border shadow-[var(--shadow-card)] overflow-hidden">
+      <div className="bg-card rounded-2xl border border-border shadow-[var(--shadow-card)] overflow-hidden overflow-x-auto">
         {/* Header */}
-        <div className="hidden md:grid grid-cols-[1fr_auto_auto_auto_1fr_auto_auto_auto_auto] gap-0 bg-secondary/40 border-b border-border px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+        <div
+          className={`hidden md:grid ${PATIENT_COLS} items-center gap-x-3 bg-secondary/40 border-b border-border px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide`}
+        >
           <div>Name</div>
-          <div className="px-3">Phone</div>
-          <div className="px-3">Age</div>
-          <div className="px-3">Gender</div>
-          <div className="px-3">Doctor</div>
-          <div className="px-3 text-center">Receipts</div>
-          <div className="px-3 text-right">Total Billed</div>
-          <div className="px-3 text-right">Due</div>
-          <div className="px-3">Registered</div>
+          <div>Phone</div>
+          <div className="text-center">Age</div>
+          <div>Gender</div>
+          <div>Doctor</div>
+          <div className="text-center">Receipts</div>
+          <div className="text-right">Total Billed</div>
+          <div className="text-right">Due</div>
+          <div>Registered</div>
+          <div className="text-right">View</div>
         </div>
+
 
         {/* Loading */}
         {isLoading && (
@@ -117,40 +125,40 @@ function Patients() {
               return (
                 <div
                   key={p.id}
-                  className={`group flex flex-col md:grid md:grid-cols-[1fr_auto_auto_auto_1fr_auto_auto_auto_auto] gap-1 md:gap-0 px-6 py-3.5 hover:bg-secondary/30 transition-colors duration-100 ${idx % 2 === 1 ? "bg-secondary/10" : ""}`}
+                  className={`group flex flex-col md:grid ${PATIENT_COLS} items-center gap-1 md:gap-x-3 md:gap-y-0 px-6 py-3.5 hover:bg-secondary/30 transition-colors duration-100 ${idx % 2 === 1 ? "bg-secondary/10" : ""}`}
                 >
-                  <div className="font-semibold text-sm text-foreground md:self-center">
+                  <div className="font-semibold text-sm text-foreground w-full truncate">
                     {p.patient_name}
                   </div>
-                  <div className="text-xs text-muted-foreground md:self-center md:px-3">
-                    {p.phone}
-                  </div>
-                  <div className="text-xs text-muted-foreground md:self-center md:px-3">
+                  <div className="text-xs text-muted-foreground w-full truncate">{p.phone}</div>
+                  <div className="text-xs text-muted-foreground w-full md:text-center">
                     {p.age ?? "—"}
                   </div>
-                  <div className="text-xs text-muted-foreground md:self-center md:px-3">
+                  <div className="text-xs text-muted-foreground w-full truncate">
                     {p.gender ?? "—"}
                   </div>
-                  <div className="text-xs text-muted-foreground md:self-center md:px-3 truncate">
+                  <div className="text-xs text-muted-foreground w-full truncate">
                     {p.doctors?.doctor_name ?? "—"}
                   </div>
-                  <div className="text-center md:self-center md:px-3">
+                  <div className="w-full md:text-center">
                     <span className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-primary/10 text-primary text-xs font-bold">
                       {p.receipts.length}
                     </span>
                   </div>
-                  <div className="text-right tabular-nums text-sm font-semibold md:self-center md:px-3">
+                  <div className="w-full text-right tabular-nums text-sm font-semibold">
                     {money(total)}
                   </div>
                   <div
-                    className={`text-right tabular-nums text-sm font-semibold md:self-center md:px-3 ${due > 0 ? "text-red-500" : "text-muted-foreground"}`}
+                    className={`w-full text-right tabular-nums text-sm font-semibold ${due > 0 ? "text-red-500" : "text-muted-foreground"}`}
                   >
                     {money(due)}
                   </div>
-                  <div className="flex items-center justify-between md:justify-center md:px-3">
-                    <span className="text-xs text-muted-foreground">{shortDate(p.created_at)}</span>
+                  <div className="w-full text-xs text-muted-foreground">
+                    {shortDate(p.created_at)}
+                  </div>
+                  <div className="w-full flex justify-end">
                     {p.receipts[0] && (
-                      <Button size="icon" variant="ghost" asChild className="h-8 w-8 md:ml-2">
+                      <Button size="icon" variant="ghost" asChild className="h-8 w-8">
                         <Link to="/receipts/$id" params={{ id: p.receipts[0].id }}>
                           <Eye className="h-3.5 w-3.5" />
                         </Link>
@@ -160,6 +168,7 @@ function Patients() {
                 </div>
               );
             })}
+
           </div>
         )}
 
