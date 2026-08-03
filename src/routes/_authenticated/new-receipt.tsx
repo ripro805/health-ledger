@@ -31,7 +31,7 @@ import {
   ArrowRight,
   Search,
 } from "lucide-react";
-import { money } from "@/lib/format";
+import { money, stripDr, withDrPrefix } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
 

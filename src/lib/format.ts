@@ -32,3 +32,13 @@ export const CENTER = {
   email: "info@medicare-diagnostics.com",
   website: "www.medicare-diagnostics.com",
 };
+
+/** Remove any leading "Dr." / "Dr" / "ডা." prefix from a doctor name. */
+export const stripDr = (name: string) =>
+  name.replace(/^\s*(dr\.?|ডাঃ|ডা\.?)\s*/i, "").trim();
+
+/** Always store/display doctor names with a "Dr. " prefix. */
+export const withDrPrefix = (name: string) => {
+  const base = stripDr(name);
+  return base ? `Dr. ${base}` : "";
+};
