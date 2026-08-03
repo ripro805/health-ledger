@@ -154,10 +154,11 @@ function NewReceipt() {
 
     setSaving(true);
     try {
-      const trimmed = doctorName.trim();
+      const trimmed = withDrPrefix(doctorName);
       const existing = doctors.find(
-        (d) => d.doctor_name.trim().toLowerCase() === trimmed.toLowerCase(),
+        (d) => stripDr(d.doctor_name).toLowerCase() === stripDr(trimmed).toLowerCase(),
       );
+
       let doctorId: string;
       if (existing) {
         doctorId = existing.id;
