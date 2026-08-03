@@ -23,7 +23,11 @@ interface PatientRow {
   receipts: { id: string; grand_total: number; due_amount: number }[];
 }
 
+const PATIENT_COLS =
+  "md:grid-cols-[minmax(140px,1.4fr)_120px_56px_84px_minmax(130px,1fr)_88px_120px_110px_120px_56px]";
+
 function Patients() {
+
   const [q, setQ] = useState("");
   const { data = [], isLoading } = useQuery({
     queryKey: ["patients"],
