@@ -368,19 +368,31 @@ function NewReceipt() {
                     className="pl-[4.25rem]"
                   />
                   {doctorOpen &&
-                    doctorName.trim() &&
                     (() => {
-                      const q = stripDr(doctorName).toLowerCase();
-                      const matches = doctors
-                        .filter(
-                          (d) =>
-                            stripDr(d.doctor_name).toLowerCase().includes(q) &&
-                            stripDr(d.doctor_name).toLowerCase() !== q,
+                      const q = stripDr(doctorName).toLowerCase().trim();
+                      const scored = doctors
+                        .map((d) => {
+                          const name = stripDr(d.doctor_name).toLowerCase();
+                          if (!q) return { d, rank: 2 };
+                          if (name.startsWith(q)) return { d, rank: 0 };
+                          if (name.includes(q)) return { d, rank: 1 };
+                          // match any word start (e.g. "ha" -> "Karim Hasan")
+                          if (name.split(/\s+/).some((w) => w.startsWith(q)))
+                            return { d, rank: 1 };
+                          return null;
+                        })
+                        .filter(Boolean) as { d: (typeof doctors)[number]; rank: number }[];
+                      const matches = scored
+                        .sort(
+                          (a, b) =>
+                            a.rank - b.rank ||
+                            stripDr(a.d.doctor_name).localeCompare(stripDr(b.d.doctor_name)),
                         )
-                        .slice(0, 6);
+                        .slice(0, 8)
+                        .map((m) => m.d);
                       if (matches.length === 0) return null;
                       return (
-                        <div className="absolute z-50 mt-1 w-full rounded-xl border border-border bg-card shadow-lg overflow-hidden">
+                        <div className="absolute z-50 mt-1 w-full max-h-64 overflow-y-auto rounded-xl border border-border bg-card shadow-lg">
                           {matches.map((d) => (
                             <button
                               type="button"
@@ -399,6 +411,7 @@ function NewReceipt() {
                         </div>
                       );
                     })()}
+
                 </div>
 
               </div>
