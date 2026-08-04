@@ -154,15 +154,49 @@
   }
 }
 
-/* Print: only .print-area is visible */
+/* Print: only .print-area is visible — universal paper size */
 @media print {
-  @page { size: A5; margin: 8mm; }
-  body { background: white !important; }
+  @page { size: auto; margin: 8mm; }
+  html, body { background: white !important; height: auto !important; }
   body * { visibility: hidden !important; }
   .print-area, .print-area * { visibility: visible !important; }
-  .print-area { position: absolute; inset: 0; width: 100%; padding: 0; margin: 0; }
+  .print-area {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+  }
+  /* compact spacing so the whole receipt fits one sheet of any size */
+  .print-area .p-8 { padding: 12px !important; }
+  .print-area .space-y-7 > * + * { margin-top: 10px !important; }
+  .print-area .pt-12 { padding-top: 18px !important; }
+  .print-area .gap-10 { gap: 16px !important; }
+  .print-area .text-2xl { font-size: 15px !important; }
+  .print-area .text-xl { font-size: 13px !important; }
+  .print-area .text-base { font-size: 11.5px !important; }
+  .print-area .text-sm { font-size: 10.5px !important; }
+  .print-area .text-xs { font-size: 9px !important; }
+  .print-area img { max-height: 44px !important; width: auto !important; }
+  .print-area td, .print-area th { padding: 3px 6px !important; }
+  .print-area .stamp { font-size: 28px !important; padding: 4px 18px !important; }
+  .print-area section, .print-area table, .print-area tr, .print-area li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
   .no-print { display: none !important; }
 }
+
 
 /* Diagonal status stamp on receipt */
 .stamp {
