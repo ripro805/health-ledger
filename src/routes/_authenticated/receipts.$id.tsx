@@ -138,7 +138,9 @@ function ReceiptView() {
             });
           },
         },
-        jsPDF: { unit: "mm" as const, format: "a5", orientation: "portrait" as const },
+        jsPDF: { unit: "mm" as const, format: "a4", orientation: "portrait" as const },
+        pagebreak: { mode: ["avoid-all", "css"] },
+
       };
 
       await html2pdf().set(opt).from(element).save();
