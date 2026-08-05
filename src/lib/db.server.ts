@@ -9,6 +9,19 @@ export function getSql() {
   return neon(url);
 }
 
+/** Dates/BigInt are not JSON-safe across the server-fn boundary. */
+export function toJsonSafe(value: unknown): unknown {
+  if (value instanceof Date) return value.toISOString();
+  if (typeof value === "bigint") return Number(value);
+  if (Array.isArray(value)) return value.map(toJsonSafe);
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) out[k] = toJsonSafe(v);
+    return out;
+  }
+  return value;
+}
+
 type Relation = {
   table: TableName;
   type: "one" | "many";

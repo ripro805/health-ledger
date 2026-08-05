@@ -6,10 +6,10 @@ export const dbExec = createServerFn({ method: "POST" })
   .inputValidator((d: DbRequest) => d)
   .handler(async ({ data }): Promise<{ data: Json; count: number }> => {
     const { requireUser } = await import("./auth.server");
-    const { runDbRequest } = await import("./db.server");
+    const { runDbRequest, toJsonSafe } = await import("./db.server");
     const user = await requireUser();
     const res = await runDbRequest(data as never, { role: user.role });
-    return { data: res.data as Json, count: res.count };
+    return { data: toJsonSafe(res.data) as Json, count: res.count };
   });
 
 
