@@ -163,18 +163,22 @@ function NewReceipt() {
       if (existing) {
         doctorId = existing.id;
       } else {
-        // Try insert; if a race condition causes a duplicate, fall back to select
+        // Try insert with ON CONFLICT on the generated doctor_name_key column.
+        // Use maybeSingle so DO NOTHING paths don't throw.
         const { data: newDoc, error: dErr } = await db
           .from("doctors")
-          .upsert({ doctor_name: trimmed }, { onConflict: "doctor_name", ignoreDuplicates: false })
+          .upsert(
+            { doctor_name: trimmed },
+            { onConflict: "doctor_name_key", ignoreDuplicates: false },
+          )
           .select("id")
-          .single();
+          .maybeSingle();
         if (dErr) {
           // duplicate or other error — try to find existing doctor (may not exist due to race)
           const { data: found, error: fErr } = await db
             .from("doctors")
             .select("id")
-            .ilike("doctor_name", trimmed)
+            .eq("doctor_name_key", trimmed.toLowerCase())
             .maybeSingle();
           if (fErr) throw fErr;
           if (!found) throw new Error("Could not find or create doctor");
