@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -62,7 +62,7 @@ function TestsPage() {
   const { data = [], isLoading } = useQuery({
     queryKey: ["tests"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("tests").select("*").order("test_name");
+      const { data, error } = await db.from("tests").select("*").order("test_name");
       if (error) throw error;
       return data as Test[];
     },
@@ -71,10 +71,10 @@ function TestsPage() {
   const save = useMutation({
     mutationFn: async (t: Partial<Test> & { id?: string }) => {
       if (t.id) {
-        const { error } = await supabase.from("tests").update(t).eq("id", t.id);
+        const { error } = await db.from("tests").update(t).eq("id", t.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("tests").insert(t as never);
+        const { error } = await db.from("tests").insert(t as never);
         if (error) throw error;
       }
     },
@@ -88,7 +88,7 @@ function TestsPage() {
   });
   const del = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("tests").delete().eq("id", id);
+      const { error } = await db.from("tests").delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {

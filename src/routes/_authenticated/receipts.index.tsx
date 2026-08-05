@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -54,7 +54,7 @@ function ReceiptsList() {
   const { data: allTests = [] } = useQuery({
     queryKey: ["tests-filter"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("tests").select("id,test_name").order("test_name");
+      const { data, error } = await db.from("tests").select("id,test_name").order("test_name");
       if (error) throw error;
       return data as { id: string; test_name: string }[];
     },

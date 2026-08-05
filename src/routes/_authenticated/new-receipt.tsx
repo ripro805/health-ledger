@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useSession } from "@/lib/session";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -186,7 +186,7 @@ function NewReceipt() {
         .single();
       if (pErr) throw pErr;
 
-      const { data: numRes, error: nErr } = await supabase.rpc("next_receipt_number");
+      const { data: numRes, error: nErr } = await db.rpc("next_receipt_number");
       if (nErr) throw nErr;
 
       const { data: rec, error: rErr } = await supabase
@@ -214,7 +214,7 @@ function NewReceipt() {
         price: t.price,
         allow_discount: t.allow_discount,
       }));
-      const { error: iErr } = await supabase.from("receipt_items").insert(items);
+      const { error: iErr } = await db.from("receipt_items").insert(items);
       if (iErr) throw iErr;
 
       if (paid > 0) {

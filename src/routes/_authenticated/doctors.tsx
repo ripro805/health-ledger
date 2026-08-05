@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { money, shortDate } from "@/lib/format";
 import { createFileRoute } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -61,7 +61,7 @@ function DoctorsPage() {
   });
   const create = useMutation({
     mutationFn: async (name: string) => {
-      const { error } = await supabase.from("doctors").insert({ doctor_name: name });
+      const { error } = await db.from("doctors").insert({ doctor_name: name });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -91,7 +91,7 @@ function DoctorsPage() {
   });
   const del = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("doctors").delete().eq("id", id);
+      const { error } = await db.from("doctors").delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
@@ -109,9 +109,9 @@ function Dashboard() {
             )
             .order("created_at", { ascending: false })
             .limit(500),
-          supabase.from("patients").select("id", { count: "exact", head: true }),
-          supabase.from("doctors").select("id", { count: "exact", head: true }),
-          supabase.from("tests").select("id", { count: "exact", head: true }),
+          db.from("patients").select("id", { count: "exact", head: true }),
+          db.from("doctors").select("id", { count: "exact", head: true }),
+          db.from("tests").select("id", { count: "exact", head: true }),
         ]);
       return {
         receipts: (receipts ?? []) as Receipt[],
