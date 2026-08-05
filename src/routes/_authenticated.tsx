@@ -1,4 +1,4 @@
-import kdcLogo from "@/assets/kdc-logo.png.asset.json";
+import kdcLogoUrl from "@/assets/IMG_4028.PNG";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useSession } from "@/lib/session";
@@ -49,7 +49,7 @@ function AuthedLayout() {
             <span className="absolute inset-2 rounded-full border border-transparent border-b-primary/50 animate-spin [animation-duration:2.2s] [animation-direction:reverse]" />
             <span className="absolute inset-0 rounded-full bg-primary/10 blur-xl animate-pulse" />
             <img
-              src={kdcLogo.url}
+              src={kdcLogoUrl}
               alt="Kanti Diagnostic Centre logo"
               className="relative h-16 w-16 object-contain animate-[pulse_2s_ease-in-out_infinite]"
             />
@@ -75,7 +75,7 @@ function AuthedLayout() {
           <header className="no-print sticky top-0 z-20 glass border-b border-border/60">
             <div className="flex items-center gap-3 px-4 h-14">
               <img
-                src={kdcLogo.url}
+                src={kdcLogoUrl}
                 alt="Kanti Diagnostic Centre logo"
                 className="h-8 w-8 object-contain rounded-lg bg-white p-0.5 shadow-sm"
               />

@@ -1,7 +1,8 @@
-import kdcLogo from "@/assets/kdc-logo.png.asset.json";
+import kdcLogoUrl from "@/assets/IMG_4028.PNG";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { changeOwnPassword } from "@/lib/auth.functions";
+import { requestPasswordReset, resetPassword as resetWithToken } from "@/lib/tokens.functions";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -42,11 +43,17 @@ function ResetPasswordPage() {
     }
     setLoading(true);
     try {
-      await changeOwnPassword({
-        data: { currentPassword: String(f.get("current") || ""), newPassword: next },
-      });
-      toast.success("Password updated");
-      navigate({ to: "/", replace: true });
+      if (token) {
+        await resetWithToken({ data: { token, password: next } });
+        toast.success("Password updated — you may now sign in");
+        navigate({ to: "/auth", replace: true });
+      } else {
+        await changeOwnPassword({
+          data: { currentPassword: String(f.get("current") || ""), newPassword: next },
+        });
+        toast.success("Password updated");
+        navigate({ to: "/", replace: true });
+      }
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Could not update password");
     } finally {
@@ -54,18 +61,25 @@ function ResetPasswordPage() {
     }
   }
 
+  const [token, setToken] = useState<string | null>(null);
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get("token");
+    if (t) setToken(t);
+  }, []);
+
   return (
     <div className="min-h-screen grid place-items-center bg-background p-6">
       <div className="w-full max-w-md">
         <div className="flex items-center gap-3 mb-8 justify-center">
           <img
-            src={kdcLogo.url}
+            src={kdcLogoUrl}
             alt="Kanti Diagnostic Centre logo"
             className="h-10 w-10 object-contain"
           />
           <div className="text-lg font-bold">Kanti Diagnostic Centre</div>
         </div>
-        <div className="bg-card rounded-3xl border border-border shadow-[var(--shadow-elegant)] p-8">
+        <div className="bg-card rounded-3xl border border-border shadow-(--shadow-elegant) p-8">
           <h1 className="text-2xl font-bold tracking-tight">Change your password</h1>
           <p className="text-muted-foreground text-sm mt-1 mb-6">
             Enter your current password and choose a new one.

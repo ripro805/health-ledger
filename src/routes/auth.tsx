@@ -1,4 +1,5 @@
-import kdcLogo from "@/assets/kdc-logo.png.asset.json";
+import kdcLogoUrl from "@/assets/IMG_4028.PNG";
+import bgImageUrl from "@/assets/MEDICAL-CLINICS-MOB.jpg";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -6,7 +7,7 @@ import { signIn, signUp, getCurrentUser } from "@/lib/auth.functions";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { Loader2, Shield, Zap, Heart, Lock, Mail, User, Eye, EyeOff } from "lucide-react";
+import { Loader2, Lock, Mail, User, Eye, EyeOff, MapPin, Phone, Shield } from "lucide-react";
 import { CENTER } from "@/lib/format";
 
 export const Route = createFileRoute("/auth")({
@@ -27,6 +28,8 @@ function AuthPage() {
   const [activeTab, setActiveTab] = useState<"signin" | "signup" | "forgot">("signin");
   const [showPassword, setShowPassword] = useState(false);
   const [info, setInfo] = useState("");
+  const [showResend, setShowResend] = useState(false);
+  const [resendEmail, setResendEmail] = useState("");
 
 
   useEffect(() => {
@@ -68,9 +71,8 @@ function AuthPage() {
           password: String(f.get("password") || ""),
         },
       });
-      await queryClient.invalidateQueries({ queryKey: ["session"] });
-      toast.success("Account created. Signing you in…");
-      navigate({ to: "/", replace: true });
+      toast.success("Account created. Check your email for an activation link before signing in.");
+      setActiveTab("signin");
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "An error occurred during sign up");
     } finally {
@@ -78,79 +80,56 @@ function AuthPage() {
     }
   }
 
-  function handleForgot(e: React.FormEvent<HTMLFormElement>) {
+  async function handleForgot(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setInfo(
-      "Password resets are handled by your Super Admin. Ask them to set a new password for your account from the Staff page.",
-    );
-    toast.info("Contact your Super Admin to reset your password");
+    const f = new FormData(e.currentTarget);
+    setLoading(true);
+    try {
+      const { requestPasswordReset } = await import("@/lib/tokens.functions");
+      await requestPasswordReset({ data: { email: String(f.get("email") || "") } });
+      setInfo("If an account exists, a password reset link has been sent to that email.");
+      toast.success("Password reset link sent (if the account exists)");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Could not request password reset");
+    } finally {
+      setLoading(false);
+    }
   }
 
-  const features = [
-    { icon: Zap, text: "Instant receipt generation" },
-    { icon: Heart, text: "Patient history tracking" },
-    { icon: Shield, text: "Secure role-based access" },
-  ];
+
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2 bg-background">
-      {/* Left Panel — Branding */}
-      <div
-        className="hidden lg:flex flex-col justify-between p-12 relative overflow-hidden text-white"
-        style={{
-          background: "linear-gradient(150deg, #1E3A8A 0%, #1D4ED8 40%, #2563EB 70%, #3B82F6 100%)",
-        }}
-      >
-        {/* Background Decoration */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-white/5 blur-3xl" />
-          <div className="absolute -bottom-32 -left-16 h-80 w-80 rounded-full bg-blue-400/10 blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[600px] w-[600px] rounded-full bg-white/[0.03] border border-white/10" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[400px] w-[400px] rounded-full bg-white/[0.03] border border-white/10" />
-        </div>
-
-        {/* Logo */}
-        <div className="relative flex items-center gap-3 animate-fade-in">
-          <div className="h-12 w-12 rounded-2xl bg-white grid place-items-center backdrop-blur-sm border border-white/20 overflow-hidden">
-            <img src={kdcLogo.url} alt="Kanti Diagnostic Centre logo" className="h-9 w-9 object-contain" />
+      {/* Left Panel — Background Image */}
+      <div className="hidden lg:block relative overflow-hidden">
+        <img
+          src={bgImageUrl}
+          alt="Kanti Diagnostic Centre"
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+        {/* Dark overlay for readability */}
+        <div className="absolute inset-0 bg-black/40" />
+        {/* Logo + Name overlay */}
+        <div className="absolute top-8 left-8 flex items-center gap-3">
+          <div className="h-12 w-12 rounded-2xl bg-white grid place-items-center shadow-lg overflow-hidden shrink-0">
+            <img src={kdcLogoUrl} alt="Kanti Diagnostic Centre logo" className="h-10 w-10 object-contain" />
           </div>
           <div>
-            <div className="text-xl font-bold tracking-tight">Kanti Diagnostic Centre</div>
-            <div className="text-blue-200 text-xs font-medium">Diagnostic Center Suite</div>
+            <div className="text-white text-lg font-bold tracking-tight drop-shadow">Kanti Diagnostic Centre</div>
+            <div className="text-white/75 text-xs">Diagnostic Center Suite</div>
           </div>
         </div>
-
-        {/* Hero Text */}
-        <div className="relative animate-fade-in-up delay-150">
-          <h1 className="text-4xl font-bold leading-tight mb-4">
-            Modern billing for modern diagnostic centers.
-          </h1>
-          <p className="text-blue-100/85 text-base leading-relaxed max-w-md mb-8">
-            Fast receipt creation, live totals, partial payments, patient history, and admin
-            analytics — all in one elegant platform.
-          </p>
-          {/* Feature Pills */}
-          <div className="flex flex-wrap gap-3">
-            {features.map(({ icon: Icon, text }) => (
-              <div
-                key={text}
-                className="flex items-center gap-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/15 px-4 py-2 text-sm font-medium"
-              >
-                <Icon className="h-3.5 w-3.5 text-blue-200" />
-                <span>{text}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Center Info Footer */}
-        <div className="relative animate-fade-in delay-300">
-          <div className="rounded-2xl bg-white/10 backdrop-blur-sm border border-white/15 p-4">
-            <div className="text-xs font-semibold text-blue-200 uppercase tracking-wide mb-1">
-              Powered by
+        {/* Address + Phone at bottom */}
+        <div className="absolute bottom-8 left-8 right-8">
+          <div className="rounded-2xl bg-black/40 backdrop-blur-sm border border-white/15 p-4 space-y-2">
+            <div className="flex items-start gap-2 text-white/90 text-sm">
+              <MapPin className="h-4 w-4 mt-0.5 shrink-0 text-white/70" />
+              <span>{CENTER.address}</span>
             </div>
-            <div className="font-bold text-white">{CENTER.name}</div>
-            <div className="text-sm text-blue-100/70 mt-0.5">{CENTER.address}</div>
+            <div className="flex items-center gap-2 text-white/90 text-sm">
+              <Phone className="h-4 w-4 shrink-0 text-white/70" />
+              <span>{CENTER.phone}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -162,13 +141,13 @@ function AuthPage() {
           <div className="lg:hidden flex items-center gap-3 mb-8 justify-center">
             <div className="h-10 w-10 rounded-xl grid place-items-center bg-white overflow-hidden">
 
-              <img src={kdcLogo.url} alt="Kanti Diagnostic Centre logo" className="h-8 w-8 object-contain" />
+              <img src={kdcLogoUrl} alt="Kanti Diagnostic Centre logo" className="h-8 w-8 object-contain" />
             </div>
             <div className="text-lg font-bold">Kanti Diagnostic Centre</div>
           </div>
 
           {/* Card */}
-          <div className="bg-card rounded-3xl border border-border shadow-[var(--shadow-elegant)] p-8">
+          <div className="bg-card rounded-3xl border border-border shadow-(--shadow-elegant) p-8">
             {/* Header */}
             <div className="mb-8">
               <h2 className="text-2xl font-bold text-foreground tracking-tight">
@@ -293,6 +272,53 @@ function AuthPage() {
                     Forgot password?
                   </button>
                 </div>
+                {/* Resend activation toggle */}
+                <div className="text-right -mt-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowResend((s) => !s)}
+                    className="text-sm text-muted-foreground hover:underline"
+                  >
+                    Resend activation email
+                  </button>
+                </div>
+                {showResend && (
+                  <form
+                    onSubmit={async (ev) => {
+                      ev.preventDefault();
+                      try {
+                        const { requestActivation } = await import("@/lib/tokens.functions");
+                        await requestActivation({ data: { email: resendEmail } });
+                        toast.success("If a pending account exists, an activation email was sent.");
+                        setShowResend(false);
+                        setResendEmail("");
+                      } catch (err: unknown) {
+                        toast.error(err instanceof Error ? err.message : "Could not send activation email");
+                      }
+                    }}
+                    className="space-y-3"
+                  >
+                    <div className="space-y-2">
+                      <label className="text-sm font-semibold text-foreground">Email address</label>
+                      <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Input
+                          value={resendEmail}
+                          onChange={(e) => setResendEmail(e.target.value)}
+                          name="resendEmail"
+                          type="email"
+                          required
+                          placeholder="you@example.com"
+                          className="pl-10"
+                        />
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button type="submit" className="h-9">Send activation</Button>
+                      <Button type="button" variant="ghost" onClick={() => setShowResend(false)} className="h-9">Cancel</Button>
+                    </div>
+                  </form>
+                )}
                 <Button type="submit" className="w-full h-11 text-base" disabled={loading}>
                   {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                   Sign in to Kanti Diagnostic Centre

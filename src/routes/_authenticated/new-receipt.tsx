@@ -154,22 +154,33 @@ function NewReceipt() {
 
     setSaving(true);
     try {
-      const trimmed = withDrPrefix(doctorName);
+      const trimmed = withDrPrefix(doctorName.trim());
       const existing = doctors.find(
-        (d) => stripDr(d.doctor_name).toLowerCase() === stripDr(trimmed).toLowerCase(),
+        (d) => d.doctor_name.toLowerCase().trim() === trimmed.toLowerCase().trim(),
       );
 
       let doctorId: string;
       if (existing) {
         doctorId = existing.id;
       } else {
+        // Try insert; if a race condition causes a duplicate, fall back to select
         const { data: newDoc, error: dErr } = await db
           .from("doctors")
-          .insert({ doctor_name: trimmed })
+          .upsert({ doctor_name: trimmed }, { onConflict: "doctor_name", ignoreDuplicates: false })
           .select("id")
           .single();
-        if (dErr) throw dErr;
-        doctorId = newDoc.id;
+        if (dErr) {
+          // duplicate — look it up
+          const { data: found, error: fErr } = await db
+            .from("doctors")
+            .select("id")
+            .ilike("doctor_name", trimmed)
+            .single();
+          if (fErr) throw fErr;
+          doctorId = found.id;
+        } else {
+          doctorId = newDoc.id;
+        }
       }
 
       const { data: pt, error: pErr } = await db
@@ -201,7 +212,7 @@ function NewReceipt() {
           paid_amount: 0,
           due_amount: grandTotal,
           payment_status: "unpaid",
-          created_by: session?.user?.id ?? null,
+          created_by: null,
         })
         .select("id")
         .single();
@@ -220,7 +231,7 @@ function NewReceipt() {
       if (paid > 0) {
         const { error: payErr } = await db
           .from("payments")
-          .insert({ receipt_id: rec.id, amount: paid, received_by: session?.user?.id ?? null });
+          .insert({ receipt_id: rec.id, amount: paid, received_by: null });
         if (payErr) throw payErr;
       }
 
@@ -358,7 +369,7 @@ function NewReceipt() {
                   <Input
                     value={doctorName}
                     onChange={(e) => {
-                      setDoctorName(stripDr(e.target.value));
+                      setDoctorName(e.target.value);
                       setDoctorOpen(true);
                     }}
                     onFocus={() => setDoctorOpen(true)}

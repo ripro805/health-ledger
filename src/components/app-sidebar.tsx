@@ -1,4 +1,4 @@
-import kdcLogo from "@/assets/kdc-logo.png.asset.json";
+import kdcLogoUrl from "@/assets/IMG_4028.PNG";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   LayoutDashboard,
@@ -74,7 +74,7 @@ export function AppSidebar() {
       <SidebarHeader className="border-b border-border/60 py-4">
         <div className="flex items-center gap-3 px-3">
           <div className="h-9 w-9 rounded-xl grid place-items-center flex-shrink-0 bg-white shadow-sm overflow-hidden">
-            <img src={kdcLogo.url} alt="Kanti Diagnostic Centre logo" className="h-8 w-8 object-contain" />
+            <img src={kdcLogoUrl} alt="Kanti Diagnostic Centre logo" className="h-8 w-8 object-contain" />
           </div>
           <div className="min-w-0 group-data-[collapsible=icon]:hidden">
             <div className="text-sm font-bold tracking-tight text-foreground leading-tight">

@@ -396,7 +396,7 @@ export function ReceivePaymentDialog({
     setSaving(true);
     const { error } = await db
       .from("payments")
-      .insert({ receipt_id: target!.id, amount: a, received_by: session?.user?.id ?? null });
+      .insert({ receipt_id: target!.id, amount: a, received_by: null });
     setSaving(false);
     if (error) return toast.error(error.message);
     toast.success("Payment received");

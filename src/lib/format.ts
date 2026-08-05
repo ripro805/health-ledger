@@ -27,10 +27,10 @@ export const dateTime = (d: string | Date) => {
 
 export const CENTER = {
   name: "Kanti Diagnostic Centre",
-  address: "123 Health Street, Medical District, Dhaka 1207",
-  phone: "+880 1700 000000",
-  email: "info@medicare-diagnostics.com",
-  website: "www.medicare-diagnostics.com",
+  address: "Sheikh Bahadur Rahman Market, Hospital Gate, Thana Road, Lakshmipur Sadar, Lakshmipur.",
+  phone: "Mobile: 01728-263808, Telephone: 0381-999986",
+  email: "kantidiagnosticcenter336@gmail.com",
+  website: "",
 };
 
 /** Remove any leading "Dr." / "Dr" / "ডা." prefix from a doctor name. */

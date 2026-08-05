@@ -1,4 +1,4 @@
-import kdcLogo from "@/assets/kdc-logo.png.asset.json";
+import kdcLogoUrl from "@/assets/IMG_4028.PNG";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { db } from "@/lib/db";
@@ -230,7 +230,7 @@ function ReceiptView() {
             <div className="flex items-start justify-between gap-6">
               <div className="flex items-start gap-4">
                 <div className="h-16 w-16 rounded-2xl bg-white grid place-items-center border border-white/20 flex-shrink-0 overflow-hidden">
-                  <img src={kdcLogo.url} alt="Kanti Diagnostic Centre logo" className="h-14 w-14 object-contain" />
+                  <img src={kdcLogoUrl} alt="Kanti Diagnostic Centre logo" className="h-14 w-14 object-contain" />
                 </div>
                 <div>
                   <div className="text-2xl font-bold leading-tight tracking-tight">

@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useSession } from "@/lib/session";
-import kdcLogo from "@/assets/kdc-logo.png.asset.json";
+import kdcLogoUrl from "@/assets/IMG_4028.PNG";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -24,7 +24,7 @@ function Index() {
         <span className="absolute inset-0 rounded-full border-2 border-primary/15" />
         <span className="absolute inset-0 rounded-full border-2 border-transparent border-t-primary animate-spin [animation-duration:1.4s]" />
         <span className="absolute inset-0 rounded-full bg-primary/10 blur-xl animate-pulse" />
-        <img src={kdcLogo.url} alt="Kanti Diagnostic Centre logo" className="relative h-14 w-14 object-contain" />
+        <img src={kdcLogoUrl} alt="Kanti Diagnostic Centre logo" className="relative h-14 w-14 object-contain" />
       </div>
     </div>
   );
