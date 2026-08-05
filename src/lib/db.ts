@@ -3,6 +3,7 @@
 import { dbExec, nextReceiptNumber } from "./data.functions";
 import type { DbRequest, Filter, TableName } from "./db.types";
 
+/* eslint-disable @typescript-eslint/no-explicit-any */
 type Result<T> = { data: T; error: Error | null; count?: number };
 
 async function run<T>(req: DbRequest): Promise<Result<T>> {
@@ -14,7 +15,7 @@ async function run<T>(req: DbRequest): Promise<Result<T>> {
   }
 }
 
-class Query<T> implements PromiseLike<Result<T>> {
+class Query<T = any> implements PromiseLike<Result<T>> {
   private req: DbRequest;
 
   constructor(req: DbRequest) {
@@ -84,11 +85,11 @@ class Table {
   constructor(private table: TableName) {}
 
   select(select: string, opts?: { count?: "exact"; head?: boolean }) {
-    return new Query<never>({ table: this.table, action: "select" }).select(select, opts);
+    return new Query<any>({ table: this.table, action: "select" }).select(select, opts);
   }
 
   insert(values: Record<string, unknown> | Record<string, unknown>[]) {
-    return new Query<never>({
+    return new Query<any>({
       table: this.table,
       action: "insert",
       values: Array.isArray(values) ? values : [values],
@@ -96,11 +97,11 @@ class Table {
   }
 
   update(set: Record<string, unknown>) {
-    return new Query<never>({ table: this.table, action: "update", set });
+    return new Query<any>({ table: this.table, action: "update", set });
   }
 
   delete() {
-    return new Query<never>({ table: this.table, action: "delete" });
+    return new Query<any>({ table: this.table, action: "delete" });
   }
 }
 
