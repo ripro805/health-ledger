@@ -1,105 +1,83 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
-async function assertAdmin(userId: string) {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", userId)
-    .eq("role", "super_admin")
-    .maybeSingle();
-  if (error) throw new Error(error.message);
-  if (!data) throw new Error("Forbidden");
-}
-
-export const listReceptionists = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    await assertAdmin(context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [{ data: profiles, error }, { data: roles }] = await Promise.all([
-      supabaseAdmin
-        .from("profiles")
-        .select("id,name,email,status,created_at")
-        .order("created_at", { ascending: false }),
-      supabaseAdmin.from("user_roles").select("user_id,role"),
-    ]);
-    if (error) throw new Error(error.message);
-    const roleMap = new Map<string, string>((roles ?? []).map((r) => [r.user_id, r.role]));
-    return (profiles ?? []).map((p) => ({
-      id: p.id,
-      name: p.name,
-      email: p.email,
-      status: p.status,
-      created_at: p.created_at,
-      role: roleMap.get(p.id) ?? "receptionist",
-    }));
-  });
+export const listReceptionists = createServerFn({ method: "GET" }).handler(async () => {
+  const { requireAdmin } = await import("./auth.server");
+  const { getSql } = await import("./db.server");
+  await requireAdmin();
+  const sql = getSql();
+  const rows = (await sql`SELECT id, name, email, status, role, created_at
+    FROM app_users ORDER BY created_at DESC`) as {
+    id: string;
+    name: string;
+    email: string;
+    status: string;
+    role: string;
+    created_at: string;
+  }[];
+  return rows.map((r) => ({ ...r, created_at: String(r.created_at) }));
+});
 
 export const createReceptionist = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((d: { name: string; email: string; password: string }) =>
+  .inputValidator((d: { name: string; email: string; password: string }) =>
     z
       .object({ name: z.string().min(1), email: z.string().email(), password: z.string().min(6) })
       .parse(d),
   )
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
-      email: data.email,
-      password: data.password,
-      email_confirm: true,
-      user_metadata: { name: data.name, role: "receptionist" },
-    });
-    if (error) throw new Error(error.message);
-    // Trigger creates profile + role; ensure name saved
-    await supabaseAdmin.from("profiles").update({ name: data.name }).eq("id", created.user.id);
-    return { id: created.user.id };
+  .handler(async ({ data }) => {
+    const { requireAdmin, hashPassword } = await import("./auth.server");
+    const { getSql } = await import("./db.server");
+    await requireAdmin();
+    const sql = getSql();
+    const email = data.email.trim().toLowerCase();
+    const existing = (await sql`SELECT id FROM app_users WHERE lower(email) = ${email}`) as {
+      id: string;
+    }[];
+    if (existing.length) throw new Error("An account with this email already exists");
+    const hash = await hashPassword(data.password);
+    const rows = (await sql`INSERT INTO app_users (email, password_hash, name, role)
+      VALUES (${email}, ${hash}, ${data.name.trim()}, 'receptionist') RETURNING id`) as {
+      id: string;
+    }[];
+    return { id: rows[0]!.id };
   });
 
 export const resetReceptionistPassword = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((d: { userId: string; password: string }) =>
+  .inputValidator((d: { userId: string; password: string }) =>
     z.object({ userId: z.string().uuid(), password: z.string().min(6) }).parse(d),
   )
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.auth.admin.updateUserById(data.userId, {
-      password: data.password,
-    });
-    if (error) throw new Error(error.message);
+  .handler(async ({ data }) => {
+    const { requireAdmin, hashPassword } = await import("./auth.server");
+    const { getSql } = await import("./db.server");
+    await requireAdmin();
+    const sql = getSql();
+    const hash = await hashPassword(data.password);
+    await sql`UPDATE app_users SET password_hash = ${hash} WHERE id = ${data.userId}`;
     return { ok: true };
   });
 
 export const setReceptionistStatus = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((d: { userId: string; status: "active" | "inactive" }) =>
+  .inputValidator((d: { userId: string; status: "active" | "inactive" }) =>
     z.object({ userId: z.string().uuid(), status: z.enum(["active", "inactive"]) }).parse(d),
   )
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context.userId);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.from("profiles").update({ status: data.status }).eq("id", data.userId);
-    if (data.status === "inactive") {
-      await supabaseAdmin.auth.admin.updateUserById(data.userId, { ban_duration: "876000h" });
-    } else {
-      await supabaseAdmin.auth.admin.updateUserById(data.userId, { ban_duration: "none" });
-    }
+  .handler(async ({ data }) => {
+    const { requireAdmin } = await import("./auth.server");
+    const { getSql } = await import("./db.server");
+    const admin = await requireAdmin();
+    if (admin.id === data.userId) throw new Error("Cannot change your own status");
+    const sql = getSql();
+    await sql`UPDATE app_users SET status = ${data.status} WHERE id = ${data.userId}`;
     return { ok: true };
   });
 
 export const deleteReceptionist = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .validator((d: { userId: string }) => z.object({ userId: z.string().uuid() }).parse(d))
-  .handler(async ({ data, context }) => {
-    await assertAdmin(context.userId);
-    if (data.userId === context.userId) throw new Error("Cannot delete yourself");
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error } = await supabaseAdmin.auth.admin.deleteUser(data.userId);
-    if (error) throw new Error(error.message);
+  .inputValidator((d: { userId: string }) => z.object({ userId: z.string().uuid() }).parse(d))
+  .handler(async ({ data }) => {
+    const { requireAdmin } = await import("./auth.server");
+    const { getSql } = await import("./db.server");
+    const admin = await requireAdmin();
+    if (admin.id === data.userId) throw new Error("Cannot delete yourself");
+    const sql = getSql();
+    await sql`DELETE FROM app_users WHERE id = ${data.userId} AND role <> 'super_admin'`;
     return { ok: true };
   });
