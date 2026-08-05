@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -54,7 +54,7 @@ function ReceiptsList() {
   const { data: allTests = [] } = useQuery({
     queryKey: ["tests-filter"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("tests").select("id,test_name").order("test_name");
+      const { data, error } = await db.from("tests").select("id,test_name").order("test_name");
       if (error) throw error;
       return data as { id: string; test_name: string }[];
     },
@@ -63,7 +63,7 @@ function ReceiptsList() {
   const { data = [], isLoading } = useQuery({
     queryKey: ["receipts", q, statuses, period, testNames],
     queryFn: async () => {
-      let query = supabase
+      let query = db
         .from("receipts")
         .select(
           "id,receipt_number,grand_total,paid_amount,due_amount,payment_status,created_at,receipt_items(test_name),patients(patient_name,phone,doctors(doctor_name))",
@@ -379,7 +379,7 @@ export function ReceivePaymentDialog({
     queryKey: ["payments", target?.id],
     enabled: !!target,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("payments")
         .select("id,amount,payment_date")
         .eq("receipt_id", target!.id)
@@ -394,7 +394,7 @@ export function ReceivePaymentDialog({
     if (!a || a <= 0) return toast.error("Enter a valid amount");
     if (target && a > target.due_amount) return toast.error("Cannot exceed due amount");
     setSaving(true);
-    const { error } = await supabase
+    const { error } = await db
       .from("payments")
       .insert({ receipt_id: target!.id, amount: a, received_by: session?.user?.id ?? null });
     setSaving(false);

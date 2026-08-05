@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { money, shortDate } from "@/lib/format";
 import { createFileRoute } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -49,7 +49,7 @@ function DoctorsPage() {
   const { data = [], isLoading } = useQuery({
     queryKey: ["doctors"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("doctors")
         .select("id,doctor_name,created_at,patients(id,receipts(grand_total))")
         .order("doctor_name");
@@ -61,7 +61,7 @@ function DoctorsPage() {
   });
   const create = useMutation({
     mutationFn: async (name: string) => {
-      const { error } = await supabase.from("doctors").insert({ doctor_name: name });
+      const { error } = await db.from("doctors").insert({ doctor_name: name });
       if (error) throw error;
     },
     onSuccess: () => {
@@ -75,7 +75,7 @@ function DoctorsPage() {
   });
   const update = useMutation({
     mutationFn: async (d: Doctor) => {
-      const { error } = await supabase
+      const { error } = await db
         .from("doctors")
         .update({ doctor_name: d.doctor_name })
         .eq("id", d.id);
@@ -91,7 +91,7 @@ function DoctorsPage() {
   });
   const del = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("doctors").delete().eq("id", id);
+      const { error } = await db.from("doctors").delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -262,7 +262,7 @@ function DoctorDetailDialog({
     queryKey: ["doctor-detail", doctor?.id],
     enabled: !!doctor,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("patients")
         .select(
           "id,patient_name,phone,age,gender,created_at,receipts(id,receipt_number,grand_total,due_amount,created_at)",

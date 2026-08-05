@@ -1,7 +1,7 @@
 import kdcLogo from "@/assets/kdc-logo.png.asset.json";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useQuery } from "@tanstack/react-query";
 import { money, shortDate, dateTime, CENTER } from "@/lib/format";
 import { Button } from "@/components/ui/button";
@@ -57,7 +57,7 @@ function ReceiptView() {
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["receipt", id],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("receipts")
         .select(
           "*, patients(patient_name,phone,age,gender,address,doctors(doctor_name)), receipt_items(id,test_name,price), payments(id,amount,payment_date)",

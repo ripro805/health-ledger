@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
+import { db } from "@/lib/db";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
@@ -102,16 +102,16 @@ function Dashboard() {
     queryFn: async () => {
       const [{ data: receipts }, { count: patients }, { count: doctors }, { count: tests }] =
         await Promise.all([
-          supabase
+          db
             .from("receipts")
             .select(
               "id,grand_total,paid_amount,due_amount,payment_status,created_at,receipt_items(test_name)",
             )
             .order("created_at", { ascending: false })
             .limit(500),
-          supabase.from("patients").select("id", { count: "exact", head: true }),
-          supabase.from("doctors").select("id", { count: "exact", head: true }),
-          supabase.from("tests").select("id", { count: "exact", head: true }),
+          db.from("patients").select("id", { count: "exact", head: true }),
+          db.from("doctors").select("id", { count: "exact", head: true }),
+          db.from("tests").select("id", { count: "exact", head: true }),
         ]);
       return {
         receipts: (receipts ?? []) as Receipt[],
