@@ -6,10 +6,22 @@ import type { DbRequest, Filter, TableName } from "./db.types";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type Result<T> = { data: T; error: Error | null; count?: number };
 
+/** Server-fn serialization revives timestamps as Date objects; app code expects ISO strings. */
+function normalize(value: unknown): unknown {
+  if (value instanceof Date) return value.toISOString();
+  if (Array.isArray(value)) return value.map(normalize);
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) out[k] = normalize(v);
+    return out;
+  }
+  return value;
+}
+
 async function run<T>(req: DbRequest): Promise<Result<T>> {
   try {
     const res = await dbExec({ data: req });
-    return { data: res.data as T, error: null, count: res.count };
+    return { data: normalize(res.data) as T, error: null, count: res.count };
   } catch (e) {
     return { data: null as T, error: e instanceof Error ? e : new Error(String(e)) };
   }
