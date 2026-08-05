@@ -105,7 +105,7 @@ export type Filter = { col: string; op: "eq" | "neq" | "in" | "ilike" | "gte" | 
 
 export type DbRequest = {
   table: TableName;
-  action: "select" | "insert" | "update" | "delete";
+  action: "select" | "insert" | "update" | "delete" | "upsert";
   select?: string;
   count?: boolean;
   head?: boolean;
@@ -114,6 +114,7 @@ export type DbRequest = {
   limit?: number;
   values?: Record<string, unknown>[];
   set?: Record<string, unknown>;
+  upsertOptions?: { onConflict?: string | string[]; ignoreDuplicates?: boolean };
   single?: "one" | "maybe";
 };
 
@@ -245,6 +246,49 @@ export async function runDbRequest(req: DbRequest, ctx: { role: string }) {
       .map((c) => `"${c}"`)
       .join(", ");
     const q = `INSERT INTO "${req.table}" (${cols.map((c) => `"${c}"`).join(", ")}) VALUES ${tuples} RETURNING ${returning}`;
+    const rows = (await sql.query(q, params)) as Record<string, unknown>[];
+    if (req.single) return { data: rows[0] ?? null, count: rows.length };
+    return { data: rows, count: rows.length };
+  }
+
+  if (req.action === "upsert") {
+    const values = req.values ?? [];
+    if (!values.length) throw new Error("No values to upsert");
+    const cols = Object.keys(values[0]!).filter((c) => d.cols.includes(c));
+    if (!cols.length) throw new Error("No valid columns to upsert");
+
+    const onConflict = req.upsertOptions?.onConflict;
+    if (!onConflict) throw new Error("upsert requires onConflict target");
+    const conflictCols = Array.isArray(onConflict) ? onConflict : [onConflict];
+    const conflictSql = conflictCols.map((c) => assertCol(req.table, c)).join(", ");
+
+    const tuples = values
+      .map((row) => `(${cols.map((c) => `$${params.push(row[c] ?? null)}`).join(", ")})`)
+      .join(", ");
+
+    const returning = (req.select && req.select !== "*"
+      ? splitFields(req.select).filter((c) => d.cols.includes(c))
+      : d.cols
+    )
+      .map((c) => `"${c}"`)
+      .join(", ");
+
+    // Build DO UPDATE SET for non-conflict columns or DO NOTHING
+    const ignore = !!req.upsertOptions?.ignoreDuplicates;
+    let q = `INSERT INTO "${req.table}" (${cols.map((c) => `"${c}"`).join(", ")}) VALUES ${tuples} ON CONFLICT (${conflictSql}) `;
+    if (ignore) {
+      q += `DO NOTHING RETURNING ${returning}`;
+    } else {
+      // Update all columns except conflict target and id
+      const updateCols = cols.filter((c) => !conflictCols.includes(c) && c !== "id");
+      if (updateCols.length === 0) {
+        q += `DO NOTHING RETURNING ${returning}`;
+      } else {
+        const sets = updateCols.map((c) => `"${c}" = EXCLUDED."${c}"`).join(", ");
+        q += `DO UPDATE SET ${sets} RETURNING ${returning}`;
+      }
+    }
+
     const rows = (await sql.query(q, params)) as Record<string, unknown>[];
     if (req.single) return { data: rows[0] ?? null, count: rows.length };
     return { data: rows, count: rows.length };

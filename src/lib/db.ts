@@ -108,6 +108,15 @@ class Table {
     });
   }
 
+  upsert(values: Record<string, unknown> | Record<string, unknown>[], opts?: { onConflict?: string | string[]; ignoreDuplicates?: boolean }) {
+    return new Query<any>({
+      table: this.table,
+      action: "upsert",
+      values: Array.isArray(values) ? values : [values],
+      upsertOptions: opts,
+    });
+  }
+
   update(set: Record<string, unknown>) {
     return new Query<any>({ table: this.table, action: "update", set });
   }

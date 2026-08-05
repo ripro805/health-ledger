@@ -14,7 +14,7 @@ export type Filter = {
 
 export type DbRequest = {
   table: TableName;
-  action: "select" | "insert" | "update" | "delete";
+  action: "select" | "insert" | "update" | "delete" | "upsert";
   select?: string;
   count?: boolean;
   head?: boolean;
@@ -23,6 +23,7 @@ export type DbRequest = {
   limit?: number;
   values?: Record<string, unknown>[];
   set?: Record<string, unknown>;
+  upsertOptions?: { onConflict?: string | string[]; ignoreDuplicates?: boolean };
   single?: "one" | "maybe";
 };
 
