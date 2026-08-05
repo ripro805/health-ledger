@@ -26,4 +26,6 @@ export type DbRequest = {
   single?: "one" | "maybe";
 };
 
-export type DbResult = { data: unknown; count: number };
+export type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
+
+export type DbResult = { data: Json; count: number };
