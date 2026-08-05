@@ -2,7 +2,7 @@ import kdcLogo from "@/assets/kdc-logo.png.asset.json";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { signIn, signUp, getCurrentUser } from "@/lib/auth.functions";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -30,8 +30,8 @@ function AuthPage() {
 
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/", replace: true });
+    getCurrentUser().then((u) => {
+      if (u) navigate({ to: "/", replace: true });
     });
   }, [navigate]);
 
@@ -40,14 +40,12 @@ function AuthPage() {
     const f = new FormData(e.currentTarget);
     setLoading(true);
     try {
-      const { error } = await supabase.auth.signInWithPassword({
-        email: String(f.get("email") || ""),
-        password: String(f.get("password") || ""),
+      await signIn({
+        data: {
+          email: String(f.get("email") || ""),
+          password: String(f.get("password") || ""),
+        },
       });
-      if (error) {
-        toast.error(error.message);
-        return;
-      }
       await queryClient.invalidateQueries({ queryKey: ["session"] });
       toast.success("Welcome back");
       navigate({ to: "/", replace: true });
@@ -63,24 +61,13 @@ function AuthPage() {
     const f = new FormData(e.currentTarget);
     setLoading(true);
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email: String(f.get("email") || ""),
-        password: String(f.get("password") || ""),
-        options: {
-          emailRedirectTo: window.location.origin,
-          data: { name: String(f.get("name") || "") },
+      await signUp({
+        data: {
+          name: String(f.get("name") || ""),
+          email: String(f.get("email") || ""),
+          password: String(f.get("password") || ""),
         },
       });
-      if (error) {
-        toast.error(error.message);
-        return;
-      }
-      if (!data.session) {
-        setInfo("Account created. Check your email and click the activation link to sign in.");
-        toast.success("Confirmation email sent");
-        setActiveTab("signin");
-        return;
-      }
       await queryClient.invalidateQueries({ queryKey: ["session"] });
       toast.success("Account created. Signing you in…");
       navigate({ to: "/", replace: true });
@@ -91,26 +78,13 @@ function AuthPage() {
     }
   }
 
-  async function handleForgot(e: React.FormEvent<HTMLFormElement>) {
+  function handleForgot(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    setLoading(true);
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(String(f.get("email") || ""), {
-        redirectTo: `${window.location.origin}/reset-password`,
-      });
-      if (error) {
-        toast.error(error.message);
-        return;
-      }
-      setInfo("Password reset link sent. Check your email inbox.");
-      toast.success("Reset email sent");
-      setActiveTab("signin");
-    } finally {
-      setLoading(false);
-    }
+    setInfo(
+      "Password resets are handled by your Super Admin. Ask them to set a new password for your account from the Staff page.",
+    );
+    toast.info("Contact your Super Admin to reset your password");
   }
-
 
   const features = [
     { icon: Zap, text: "Instant receipt generation" },
@@ -206,9 +180,9 @@ function AuthPage() {
               </h2>
               <p className="text-muted-foreground text-sm mt-1">
                 {activeTab === "signup"
-                  ? "New accounts get receptionist access after email activation."
+                  ? "New accounts get receptionist access immediately."
                   : activeTab === "forgot"
-                    ? "We'll email you a secure link to set a new password."
+                    ? "Your Super Admin can set a new password for you."
                     : "Sign in to your Kanti Diagnostic Centre account to continue."}
               </p>
             </div>
@@ -255,9 +229,8 @@ function AuthPage() {
                     />
                   </div>
                 </div>
-                <Button type="submit" className="w-full h-11 text-base" disabled={loading}>
-                  {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  Send reset link
+                <Button type="submit" className="w-full h-11 text-base">
+                  How do I reset?
                 </Button>
                 <button
                   type="button"
@@ -385,7 +358,7 @@ function AuthPage() {
           </div>
 
           <p className="text-center text-xs text-muted-foreground mt-6">
-            Secured by Supabase · Kanti Diagnostic Centre v1.0
+            Secure staff access · Kanti Diagnostic Centre v1.0
           </p>
         </div>
       </div>
