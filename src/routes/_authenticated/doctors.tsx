@@ -49,7 +49,7 @@ function DoctorsPage() {
   const { data = [], isLoading } = useQuery({
     queryKey: ["doctors"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("doctors")
         .select("id,doctor_name,created_at,patients(id,receipts(grand_total))")
         .order("doctor_name");
@@ -75,7 +75,7 @@ function DoctorsPage() {
   });
   const update = useMutation({
     mutationFn: async (d: Doctor) => {
-      const { error } = await supabase
+      const { error } = await db
         .from("doctors")
         .update({ doctor_name: d.doctor_name })
         .eq("id", d.id);
@@ -262,7 +262,7 @@ function DoctorDetailDialog({
     queryKey: ["doctor-detail", doctor?.id],
     enabled: !!doctor,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("patients")
         .select(
           "id,patient_name,phone,age,gender,created_at,receipts(id,receipt_number,grand_total,due_amount,created_at)",

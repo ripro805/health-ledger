@@ -77,7 +77,7 @@ function NewReceipt() {
   const { data: tests = [] } = useQuery({
     queryKey: ["tests-active"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("tests")
         .select("*")
         .eq("status", "active")
@@ -89,7 +89,7 @@ function NewReceipt() {
   const { data: doctors = [] } = useQuery({
     queryKey: ["doctors-all"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("doctors")
         .select("id,doctor_name")
         .order("doctor_name");
@@ -163,7 +163,7 @@ function NewReceipt() {
       if (existing) {
         doctorId = existing.id;
       } else {
-        const { data: newDoc, error: dErr } = await supabase
+        const { data: newDoc, error: dErr } = await db
           .from("doctors")
           .insert({ doctor_name: trimmed })
           .select("id")
@@ -172,7 +172,7 @@ function NewReceipt() {
         doctorId = newDoc.id;
       }
 
-      const { data: pt, error: pErr } = await supabase
+      const { data: pt, error: pErr } = await db
         .from("patients")
         .insert({
           patient_name: patient.patient_name.trim(),
@@ -189,7 +189,7 @@ function NewReceipt() {
       const { data: numRes, error: nErr } = await db.rpc("next_receipt_number");
       if (nErr) throw nErr;
 
-      const { data: rec, error: rErr } = await supabase
+      const { data: rec, error: rErr } = await db
         .from("receipts")
         .insert({
           receipt_number: numRes as unknown as string,
@@ -218,7 +218,7 @@ function NewReceipt() {
       if (iErr) throw iErr;
 
       if (paid > 0) {
-        const { error: payErr } = await supabase
+        const { error: payErr } = await db
           .from("payments")
           .insert({ receipt_id: rec.id, amount: paid, received_by: session?.user?.id ?? null });
         if (payErr) throw payErr;

@@ -63,7 +63,7 @@ function ReceiptsList() {
   const { data = [], isLoading } = useQuery({
     queryKey: ["receipts", q, statuses, period, testNames],
     queryFn: async () => {
-      let query = supabase
+      let query = db
         .from("receipts")
         .select(
           "id,receipt_number,grand_total,paid_amount,due_amount,payment_status,created_at,receipt_items(test_name),patients(patient_name,phone,doctors(doctor_name))",
@@ -379,7 +379,7 @@ export function ReceivePaymentDialog({
     queryKey: ["payments", target?.id],
     enabled: !!target,
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("payments")
         .select("id,amount,payment_date")
         .eq("receipt_id", target!.id)
@@ -394,7 +394,7 @@ export function ReceivePaymentDialog({
     if (!a || a <= 0) return toast.error("Enter a valid amount");
     if (target && a > target.due_amount) return toast.error("Cannot exceed due amount");
     setSaving(true);
-    const { error } = await supabase
+    const { error } = await db
       .from("payments")
       .insert({ receipt_id: target!.id, amount: a, received_by: session?.user?.id ?? null });
     setSaving(false);

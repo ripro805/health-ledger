@@ -102,7 +102,7 @@ function Dashboard() {
     queryFn: async () => {
       const [{ data: receipts }, { count: patients }, { count: doctors }, { count: tests }] =
         await Promise.all([
-          supabase
+          db
             .from("receipts")
             .select(
               "id,grand_total,paid_amount,due_amount,payment_status,created_at,receipt_items(test_name)",

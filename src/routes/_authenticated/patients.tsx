@@ -32,7 +32,7 @@ function Patients() {
   const { data = [], isLoading } = useQuery({
     queryKey: ["patients"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from("patients")
         .select(
           "id,patient_name,phone,age,gender,created_at,doctors(doctor_name),receipts(id,grand_total,due_amount)",
