@@ -170,14 +170,15 @@ function NewReceipt() {
           .select("id")
           .single();
         if (dErr) {
-          // duplicate — look it up
+          // duplicate or other error — try to find existing doctor (may not exist due to race)
           const { data: found, error: fErr } = await db
             .from("doctors")
             .select("id")
             .ilike("doctor_name", trimmed)
-            .single();
+            .maybeSingle();
           if (fErr) throw fErr;
-          doctorId = found.id;
+          if (!found) throw new Error("Could not find or create doctor");
+          doctorId = (found as any).id;
         } else {
           doctorId = newDoc.id;
         }
