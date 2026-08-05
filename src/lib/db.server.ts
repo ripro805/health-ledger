@@ -225,9 +225,12 @@ export async function runDbRequest(req: DbRequest, ctx: { role: string }) {
     const tuples = values
       .map((row) => `(${cols.map((c) => `$${params.push(row[c] ?? null)}`).join(", ")})`)
       .join(", ");
-    const returning = req.select
-      ? buildSelectList(req.table, req.select, req.table === "receipts" ? `"${req.table}"` : `"${req.table}"`, { n: 1 })
-      : d.cols.map((c) => `"${c}"`).join(", ");
+    const returning = (req.select && req.select !== "*"
+      ? splitFields(req.select).filter((c) => d.cols.includes(c))
+      : d.cols
+    )
+      .map((c) => `"${c}"`)
+      .join(", ");
     const q = `INSERT INTO "${req.table}" (${cols.map((c) => `"${c}"`).join(", ")}) VALUES ${tuples} RETURNING ${returning}`;
     const rows = (await sql.query(q, params)) as Record<string, unknown>[];
     if (req.single) return { data: rows[0] ?? null, count: rows.length };
@@ -241,7 +244,7 @@ export async function runDbRequest(req: DbRequest, ctx: { role: string }) {
     const assignments = cols.map((c) => `"${c}" = $${params.push(set[c] ?? null)}`).join(", ");
     const where = buildWhere(req.table, req.filters, params, `"${req.table}"`);
     if (!where) throw new Error("Refusing unfiltered update");
-    const q = `UPDATE "${req.table}" SET ${assignments}${where.replace(new RegExp(`"${req.table}"\\.`, "g"), "")} RETURNING "id"`;
+    const q = `UPDATE "${req.table}" SET ${assignments}${where} RETURNING "id"`;
     const rows = (await sql.query(q, params)) as Record<string, unknown>[];
     return { data: rows, count: rows.length };
   }
@@ -249,7 +252,7 @@ export async function runDbRequest(req: DbRequest, ctx: { role: string }) {
   // delete
   const where = buildWhere(req.table, req.filters, params, `"${req.table}"`);
   if (!where) throw new Error("Refusing unfiltered delete");
-  const q = `DELETE FROM "${req.table}"${where.replace(new RegExp(`"${req.table}"\\.`, "g"), "")} RETURNING "id"`;
+  const q = `DELETE FROM "${req.table}"${where} RETURNING "id"`;
   const rows = (await sql.query(q, params)) as Record<string, unknown>[];
   return { data: rows, count: rows.length };
 }
