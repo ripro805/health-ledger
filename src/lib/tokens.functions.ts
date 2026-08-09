@@ -33,9 +33,9 @@ export const requestActivation = createServerFn({ method: "POST" })
       name: string;
       status: string;
     }[];
-    if (!rows[0]) throw new Error("No account with that email");
+    if (!rows[0]) return { ok: true };
     const user = rows[0];
-    if (user.status === "active") return { ok: true, message: "Account already active" };
+    if (user.status !== "pending") return { ok: true };
     const token = randHex(64);
     const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24).toISOString(); // 24h
     await sql`INSERT INTO auth_tokens (user_id, token, type, expires_at) VALUES (${user.id}, ${token}, 'activation', ${expiresAt})`;
@@ -79,7 +79,7 @@ export const requestPasswordReset = createServerFn({ method: "POST" })
       id: string;
       name: string;
     }[];
-    if (!rows[0]) throw new Error("No account with that email");
+    if (!rows[0]) return { ok: true };
     const user = rows[0];
     const token = randHex(64);
     const expiresAt = new Date(Date.now() + 1000 * 60 * 60).toISOString(); // 1h

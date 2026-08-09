@@ -71,7 +71,7 @@ function AuthPage() {
           password: String(f.get("password") || ""),
         },
       });
-      toast.success("Account created. Check your email for an activation link before signing in.");
+      toast.success("Request submitted. A Super Admin must approve your account before you can sign in.");
       setActiveTab("signin");
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "An error occurred during sign up");
@@ -159,7 +159,7 @@ function AuthPage() {
               </h2>
               <p className="text-muted-foreground text-sm mt-1">
                 {activeTab === "signup"
-                  ? "New accounts get receptionist access immediately."
+                  ? "New accounts require Super Admin approval before access is granted."
                   : activeTab === "forgot"
                     ? "Your Super Admin can set a new password for you."
                     : "Sign in to your Kanti Diagnostic Centre account to continue."}
