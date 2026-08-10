@@ -203,6 +203,10 @@
   .no-print { display: none !important; }
 }
 
+.print-only { display: none; }
+
+
+
 
 /* Diagonal status stamp on receipt */
 .stamp {
