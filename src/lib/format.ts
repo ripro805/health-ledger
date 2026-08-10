@@ -27,7 +27,7 @@ export const dateTime = (d: string | Date) => {
 
 export const CENTER = {
   name: "Kanti Diagnostic Centre",
-  address: "Sheikh Bahadur Rahman Market, Hospital Gate, Thana Road, Lakshmipur Sadar, Lakshmipur.",
+  address: "Sheikh Bahadur Rahman Market, Hospital Gate, Thana Road, Lakshmipasha, Lohagara, Narail.",
   phone: "Mobile: 01728-263808, Telephone: 0381-999986",
   email: "kantidiagnosticcenter336@gmail.com",
   website: "",

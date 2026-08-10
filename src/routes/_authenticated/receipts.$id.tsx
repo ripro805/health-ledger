@@ -216,7 +216,51 @@ function ReceiptView() {
         </Button>
       </div>
 
-      {/* Receipt Document */}
+      {/* Receipt Document — 3 copies print in one click */}
+      <div className="print-root space-y-6">
+        {(["Patient Copy", "Lab Copy", "Office Copy"] as const).map((copyLabel, idx) => (
+          <div key={copyLabel} className={idx === 0 ? "print-copy" : "print-copy print-only"}>
+            <ReceiptDocument data={data} copyLabel={copyLabel} stampLabel={stampLabel} stampColor={stampColor} status={status} />
+          </div>
+        ))}
+      </div>
+
+      <ReceivePaymentDialog
+        target={
+          payOpen
+            ? {
+                id: data.id,
+                receipt_number: data.receipt_number,
+                grand_total: data.grand_total,
+                paid_amount: data.paid_amount,
+                due_amount: data.due_amount,
+                payment_status: data.payment_status,
+                created_at: data.created_at,
+                patients: null as never,
+              }
+            : null
+        }
+        onClose={() => setPayOpen(false)}
+        onDone={() => refetch()}
+      />
+    </div>
+  );
+}
+
+function ReceiptDocument({
+  data,
+  copyLabel,
+  stampLabel,
+  stampColor,
+  status,
+}: {
+  data: ReceiptDetail;
+  copyLabel: string;
+  stampLabel: string;
+  stampColor: string;
+  status: string;
+}) {
+  return (
       <div className="print-area mx-auto max-w-[560px] bg-white text-slate-900 shadow-xl rounded-2xl overflow-hidden border border-slate-200">
         <div className="relative">
           {/* Stamp */}
@@ -251,6 +295,9 @@ function ReceiptView() {
                   Date: {shortDate(data.created_at)}
                 </div>
                 <div className="text-blue-100/70 text-xs">Printed: {dateTime(new Date())}</div>
+                <div className="mt-2 inline-block rounded-md bg-white/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest">
+                  {copyLabel}
+                </div>
               </div>
             </div>
           </div>
@@ -371,32 +418,15 @@ function ReceiptView() {
             {/* Footer */}
             <div className="text-[11px] text-slate-400 text-center border-t border-slate-100 pt-4">
               Thank you for choosing {CENTER.name}. Please retain this receipt for future reference.
+              <span className="ml-1 font-semibold text-slate-500">({copyLabel})</span>
             </div>
           </div>
         </div>
       </div>
-
-      <ReceivePaymentDialog
-        target={
-          payOpen
-            ? {
-                id: data.id,
-                receipt_number: data.receipt_number,
-                grand_total: data.grand_total,
-                paid_amount: data.paid_amount,
-                due_amount: data.due_amount,
-                payment_status: data.payment_status,
-                created_at: data.created_at,
-                patients: null as never,
-              }
-            : null
-        }
-        onClose={() => setPayOpen(false)}
-        onDone={() => refetch()}
-      />
-    </div>
   );
 }
+
+
 
 function InfoRow({ label, value }: { label: string; value?: string | null }) {
   return (
