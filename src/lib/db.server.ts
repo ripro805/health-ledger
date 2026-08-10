@@ -201,7 +201,7 @@ export async function runDbRequest(req: DbRequest, ctx: { role: string }) {
   const params: unknown[] = [];
   const alias = "t0";
 
-  if (req.action !== "select" && d.adminOnly.includes(req.action) && ctx.role !== "super_admin") {
+  if (req.action !== "select" && (d.adminOnly as string[]).includes(req.action) && ctx.role !== "super_admin") {
     throw new Error("Forbidden: admin only");
   }
 
