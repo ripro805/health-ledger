@@ -427,27 +427,6 @@ function ReceiptDocument({
 }
 
 
-      <ReceivePaymentDialog
-        target={
-          payOpen
-            ? {
-                id: data.id,
-                receipt_number: data.receipt_number,
-                grand_total: data.grand_total,
-                paid_amount: data.paid_amount,
-                due_amount: data.due_amount,
-                payment_status: data.payment_status,
-                created_at: data.created_at,
-                patients: null as never,
-              }
-            : null
-        }
-        onClose={() => setPayOpen(false)}
-        onDone={() => refetch()}
-      />
-    </div>
-  );
-}
 
 function InfoRow({ label, value }: { label: string; value?: string | null }) {
   return (
