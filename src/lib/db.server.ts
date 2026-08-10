@@ -201,8 +201,7 @@ export async function runDbRequest(req: DbRequest, ctx: { role: string }) {
   const params: unknown[] = [];
   const alias = "t0";
 
-  const writeAction = req.action === "upsert" ? "insert" : req.action;
-  if (req.action !== "select" && d.adminOnly.includes(writeAction as "insert" | "update" | "delete") && ctx.role !== "super_admin") {
+  if (req.action !== "select" && d.adminOnly.includes(req.action) && ctx.role !== "super_admin") {
     throw new Error("Forbidden: admin only");
   }
 

@@ -1,6 +1,6 @@
 import kdcLogoUrl from "@/assets/IMG_4028.PNG";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { changeOwnPassword } from "@/lib/auth.functions";
 import { requestPasswordReset, resetPassword as resetWithToken } from "@/lib/tokens.functions";
 import { Input } from "@/components/ui/input";

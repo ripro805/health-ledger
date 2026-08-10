@@ -57,24 +57,58 @@ export const signUp = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const { getSql } = await import("./db.server");
-    const { hashPassword } = await import("./auth.server");
+    const { hashPassword, getAppSession } = await import("./auth.server");
     const sql = getSql();
     const email = data.email.trim().toLowerCase();
     const existing = (await sql`SELECT id FROM app_users WHERE lower(email) = ${email}`) as {
       id: string;
     }[];
-    // Generic response: never reveal whether an account already exists.
-    if (existing.length) {
-      return { pendingApproval: true };
-    }
+    if (existing.length) throw new Error("An account with this email already exists");
     const hash = await hashPassword(data.password);
-    // New accounts have NO access until a super admin approves them.
-    await sql`INSERT INTO app_users (email, password_hash, name, role, status)
-      VALUES (${email}, ${hash}, ${data.name.trim()}, 'receptionist', 'pending_approval')`;
+    // Create account in pending state and send activation email
+    const rows = (await sql`INSERT INTO app_users (email, password_hash, name, role, status)
+      VALUES (${email}, ${hash}, ${data.name.trim()}, 'receptionist', 'pending')
+      RETURNING id, email, name, role`) as {
+      id: string;
+      email: string;
+      name: string;
+      role: AppRole;
+    }[];
+    const user = rows[0]!;
 
-    return { pendingApproval: true };
+    // create token and send activation email
+    const token = (() => {
+      const bytes = crypto.getRandomValues(new Uint8Array(32));
+      return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+    })();
+    const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24).toISOString();
+    await sql`CREATE TABLE IF NOT EXISTS public.auth_tokens (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id UUID NOT NULL,
+      token TEXT NOT NULL UNIQUE,
+      type TEXT NOT NULL,
+      expires_at TIMESTAMPTZ NOT NULL,
+      used BOOLEAN NOT NULL DEFAULT false,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );`;
+    await sql`INSERT INTO auth_tokens (user_id, token, type, expires_at) VALUES (${user.id}, ${token}, 'activation', ${expiresAt})`;
+
+    try {
+      const { sendEmail } = await import("./email.server");
+      const link = `${process.env.SITE_ORIGIN || "http://localhost:5173"}/activate?token=${token}`;
+      await sendEmail({
+        to: user.email,
+        subject: "Activate your Kanti Diagnostic account",
+        html: `<p>Hello ${user.name || "user"},</p><p>Click <a href="${link}">here</a> to activate your account. The link expires in 24 hours.</p>`,
+      });
+    } catch (err) {
+      // Log error but don't leak internal details to client
+      console.error("Failed to send activation email:", err);
+    }
+
+    // Don't sign them in yet — require email activation first
+    return { id: user.id, email: user.email, name: user.name, role: user.role };
   });
-
 
 export const signOut = createServerFn({ method: "POST" }).handler(async () => {
   const { getAppSession } = await import("./auth.server");

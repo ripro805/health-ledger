@@ -175,36 +175,14 @@ function NewReceipt() {
           .maybeSingle();
         if (dErr) {
           // duplicate or other error — try to find existing doctor (may not exist due to race)
-          // Try lookup by generated key first; if the production DB hasn't run
-          // the migration that creates `doctor_name_key`, that query may fail.
-          // In that case fall back to a case-insensitive match on `doctor_name`.
-          let found: any = null;
-          let fErr: Error | null = null;
-          try {
-            const res = await db
-              .from("doctors")
-              .select("id")
-              .eq("doctor_name_key", trimmed.toLowerCase())
-              .maybeSingle();
-            found = res.data;
-            fErr = res.error;
-          } catch (e) {
-            fErr = e as Error;
-          }
-
-          if (fErr || !found) {
-            // Try a case-insensitive name search as a fallback.
-            const res2 = await db
-              .from("doctors")
-              .select("id")
-              .ilike("doctor_name", trimmed)
-              .maybeSingle();
-            if (res2.error) throw res2.error;
-            if (!res2.data) throw new Error("Could not find or create doctor");
-            doctorId = (res2.data as any).id;
-          } else {
-            doctorId = (found as any).id;
-          }
+          const { data: found, error: fErr } = await db
+            .from("doctors")
+            .select("id")
+            .eq("doctor_name_key", trimmed.toLowerCase())
+            .maybeSingle();
+          if (fErr) throw fErr;
+          if (!found) throw new Error("Could not find or create doctor");
+          doctorId = (found as any).id;
         } else {
           doctorId = newDoc.id;
         }
