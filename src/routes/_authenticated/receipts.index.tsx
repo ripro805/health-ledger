@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+﻿import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { db } from "@/lib/db";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -36,11 +36,11 @@ import { useSession } from "@/lib/session";
 
 export const Route = createFileRoute("/_authenticated/receipts/")({
   component: ReceiptsList,
-  head: () => ({ meta: [{ title: "Receipts — Kanti Diagnostic Centre" }] }),
+  head: () => ({ meta: [{ title: "Receipts â€” Kanti Diagnostic Centre" }] }),
 });
 
 const RECEIPT_COLS =
-  "md:grid-cols-[140px_110px_minmax(130px,1.2fr)_120px_minmax(130px,1fr)_100px_100px_100px_92px_112px]";
+  "md:grid-cols-[120px_92px_minmax(120px,1fr)_104px_minmax(120px,1fr)_88px_88px_80px_72px_96px]";
 
 function ReceiptsList() {
 
@@ -137,7 +137,7 @@ function ReceiptsList() {
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Search by patient, phone, receipt number, or doctor…"
+              placeholder="Search by patient, phone, receipt number, or doctorâ€¦"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               className="pl-10"
@@ -184,7 +184,7 @@ function ReceiptsList() {
               Tests {testNames.length > 0 ? `(${testNames.length} selected)` : ""}
             </span>
             <Input
-              placeholder="Search tests…"
+              placeholder="Search testsâ€¦"
               value={testSearch}
               onChange={(e) => setTestSearch(e.target.value)}
               className="h-8 max-w-[16rem] text-xs rounded-full px-3"
@@ -230,7 +230,7 @@ function ReceiptsList() {
       <div className="bg-card rounded-2xl border border-border shadow-[var(--shadow-card)] overflow-hidden overflow-x-auto">
         {/* Table Header */}
         <div
-          className={`hidden md:grid ${RECEIPT_COLS} items-center gap-x-3 bg-secondary/40 border-b border-border px-6 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide`}
+          className={`hidden md:grid ${RECEIPT_COLS} items-center gap-x-3 bg-secondary/40 border-b border-border px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide`}
         >
           <div>Receipt</div>
           <div>Date</div>
@@ -275,7 +275,7 @@ function ReceiptsList() {
             {data.map((r, idx) => (
               <div
                 key={r.id}
-                className={`group flex flex-col md:grid ${RECEIPT_COLS} items-center gap-1 md:gap-x-3 md:gap-y-0 px-6 py-3.5 hover:bg-secondary/30 transition-colors duration-100 ${idx % 2 === 1 ? "bg-secondary/10" : ""}`}
+                className={`group flex flex-col md:grid ${RECEIPT_COLS} items-center gap-1 md:gap-x-3 md:gap-y-0 px-4 py-3.5 hover:bg-secondary/30 transition-colors duration-100 ${idx % 2 === 1 ? "bg-secondary/10" : ""}`}
               >
                 {/* Mobile label layout + desktop grid */}
                 <div className="w-full font-mono text-xs text-primary font-semibold truncate">
@@ -336,7 +336,7 @@ function ReceiptsList() {
 
         {/* Count Footer */}
         {!isLoading && data.length > 0 && (
-          <div className="border-t border-border px-6 py-3 text-xs text-muted-foreground bg-secondary/20">
+          <div className="border-t border-border px-4 py-3 text-xs text-muted-foreground bg-secondary/20">
             Showing {data.length} receipt{data.length !== 1 ? "s" : ""}
           </div>
         )}
@@ -445,7 +445,7 @@ export function ReceivePaymentDialog({
               max={target?.due_amount ?? 0}
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              placeholder="Enter amount…"
+              placeholder="Enter amountâ€¦"
             />
           </div>
 
