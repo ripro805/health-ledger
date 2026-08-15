@@ -136,7 +136,7 @@ export function DeveloperDialog() {
             </div>
 
             <a
-              href="https://wa.me/8801305612767"
+              href="mailto:rifatrizviofficial001@gmail.com"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 w-full rounded-xl bg-[image:var(--gradient-primary)] text-primary-foreground font-semibold py-3 text-sm shadow-(--shadow-glow) transition-transform hover:scale-[1.01]"
