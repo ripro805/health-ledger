@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Loader2, Lock, Mail, User, Eye, EyeOff, MapPin, Phone, Shield } from "lucide-react";
 import { CENTER } from "@/lib/format";
+import { DeveloperDialog } from "@/components/developer-dialog";
+
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -109,7 +111,12 @@ function AuthPage() {
         />
         {/* Dark overlay for readability */}
         <div className="absolute inset-0 bg-black/40" />
+        {/* Developer info */}
+        <div className="absolute top-8 right-8 z-10">
+          <DeveloperDialog />
+        </div>
         {/* Logo + Name overlay */}
+
         <div className="absolute top-8 left-8 flex items-center gap-3">
           <div className="h-12 w-12 rounded-2xl bg-white grid place-items-center shadow-lg overflow-hidden shrink-0">
             <img src={kdcLogoUrl} alt="Kanti Diagnostic Centre logo" className="h-10 w-10 object-contain" />
@@ -135,8 +142,12 @@ function AuthPage() {
       </div>
 
       {/* Right Panel — Auth Form */}
-      <div className="flex items-center justify-center p-6 bg-background animate-fade-in">
+      <div className="relative flex items-center justify-center p-6 bg-background animate-fade-in">
+        <div className="lg:hidden absolute top-5 right-5 z-10 [&_button]:border-border [&_button]:bg-secondary [&_button]:text-foreground [&_svg]:text-foreground">
+          <DeveloperDialog />
+        </div>
         <div className="w-full max-w-md">
+
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center gap-3 mb-8 justify-center">
             <div className="h-10 w-10 rounded-xl grid place-items-center bg-white overflow-hidden">
