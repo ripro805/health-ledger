@@ -44,9 +44,15 @@ export function DeveloperDialog() {
       <DialogContent className="max-w-md p-0 overflow-hidden border-border/60 rounded-3xl">
         <div className="max-h-[85vh] overflow-y-auto">
           {/* Header */}
-          <div className="px-6 pt-7 flex items-center justify-center gap-2 text-muted-foreground text-[11px] font-bold tracking-widest uppercase">
-            <Sparkles className="h-3.5 w-3.5 text-primary" />
-            Developer
+          <div className="px-6 pt-7 flex flex-col items-center gap-2">
+            <div className="flex items-center gap-2 text-muted-foreground text-[11px] font-bold tracking-widest uppercase">
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              Developer
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
+              Paid Project
+            </span>
           </div>
 
           {/* Avatar */}
