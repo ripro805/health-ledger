@@ -1,5 +1,5 @@
 import { useState } from "react";
-import devPhoto from "@/assets/developer.jpg.asset.json";
+import devPhoto from "@/assets/profile-about.jpeg";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Code2, Github, Linkedin, Globe, Mail, Phone, Check, Sparkles } from "lucide-react";
 
@@ -59,7 +59,7 @@ export function DeveloperDialog() {
           <div className="px-6 mt-5 flex flex-col items-center text-center">
             <div className="h-28 w-28 rounded-full overflow-hidden border-4 border-primary shadow-(--shadow-glow) bg-secondary">
               <img
-                src={devPhoto.url}
+                src={devPhoto}
                 alt="Md. Rifat Islam Rizvi"
                 className="h-full w-full object-cover object-top"
               />
