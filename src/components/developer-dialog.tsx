@@ -43,18 +43,15 @@ export function DeveloperDialog() {
 
       <DialogContent className="max-w-md p-0 overflow-hidden border-border/60 rounded-3xl">
         <div className="max-h-[85vh] overflow-y-auto">
-          {/* Header banner */}
-          <div className="relative px-6 pt-7 pb-16 bg-[image:var(--gradient-primary)]">
-            <div className="absolute inset-0 opacity-25 bg-[radial-gradient(circle_at_20%_0%,white,transparent_55%)]" />
-            <div className="relative flex items-center gap-2 text-primary-foreground/90 text-xs font-semibold tracking-widest uppercase">
-              <Sparkles className="h-3.5 w-3.5" />
-              Developer
-            </div>
+          {/* Header */}
+          <div className="px-6 pt-7 flex items-center justify-center gap-2 text-muted-foreground text-[11px] font-bold tracking-widest uppercase">
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            Developer
           </div>
 
           {/* Avatar */}
-          <div className="px-6 -mt-12">
-            <div className="h-24 w-24 rounded-2xl overflow-hidden ring-4 ring-card shadow-(--shadow-elegant) bg-secondary">
+          <div className="px-6 mt-5 flex flex-col items-center text-center">
+            <div className="h-28 w-28 rounded-full overflow-hidden border-4 border-primary shadow-(--shadow-glow) bg-secondary">
               <img
                 src={devPhoto.url}
                 alt="Md. Rifat Islam Rizvi"
@@ -69,6 +66,7 @@ export function DeveloperDialog() {
               Developed this project from concept to production.
             </p>
           </div>
+
 
           <div className="px-6 mt-5 space-y-5 pb-6">
             <div className="h-px bg-border" />
@@ -138,7 +136,7 @@ export function DeveloperDialog() {
             </div>
 
             <a
-              href="https://wa.me/8801305612767"
+              href="mailto:rifatrizviofficial001@gmail.com"
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 w-full rounded-xl bg-[image:var(--gradient-primary)] text-primary-foreground font-semibold py-3 text-sm shadow-(--shadow-glow) transition-transform hover:scale-[1.01]"
