@@ -1,5 +1,5 @@
 import { useState } from "react";
-import devPhoto from "@/assets/profile-about.jpeg";
+import devPhoto from "@/assets/developer.jpg";
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
 import { Code2, Github, Linkedin, Globe, Mail, Phone, Check, Sparkles } from "lucide-react";
 
